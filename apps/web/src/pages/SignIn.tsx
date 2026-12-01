@@ -17,8 +17,8 @@ const savedEmail = () => {
 };
 
 /**
- * Staff sign-in at /login, for Kilogy administrators and developers only.
- * Shippers don't need an account: they quote from the homepage.
+ * Administrator sign-in at /login. Signing in opens the admin dashboard.
+ * Customers don't need an account: they request quotes from the public site (/quote).
  * Sign-in is checked against the prototype's demo accounts (see data/auth.tsx).
  */
 export function SignInPage() {
@@ -55,17 +55,17 @@ export function SignInPage() {
       <aside className="si-art" style={{ backgroundImage: `url(${hero})` }}>
         <Link to="/" aria-label="Kilogy home page"><KilogyLogo onDark height={36} /></Link>
         <div>
-          <h2>Kilogy staff access</h2>
-          <p>Sign in to manage carriers, shipments, API keys and the routing engine.</p>
+          <h2>Kilogy administration</h2>
+          <p>Sign in to manage quotes, shipments, carriers, payments and reports.</p>
         </div>
       </aside>
 
       <main className="si-main">
         <div className="si-card">
           <Link to="/" className="si-back">← Back to home</Link>
-          <span className="si-eyebrow"><LockOutlined /> Administrators and developers</span>
+          <span className="si-eyebrow"><LockOutlined /> Administrators only</span>
           <h1>Sign in</h1>
-          <p className="si-lead">Use your Kilogy staff account.</p>
+          <p className="si-lead">Use your Kilogy administrator account.</p>
 
           {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
 
@@ -83,10 +83,10 @@ export function SignInPage() {
           </Form>
 
           <div className="si-demo">
-            <b>Prototype demo accounts</b>
-            <span>Password for both: <code>kilogy-demo</code></span>
+            <b>Prototype demo account</b>
+            <span>Password: <code>kilogy-demo</code></span>
             <div className="si-demo-btns">
-              {DEMO_ACCOUNTS.map((a) => (
+              {DEMO_ACCOUNTS.filter((a) => a.role === "admin").map((a) => (
                 <Button key={a.id} size="small" onClick={() => { form.setFieldsValue({ email: a.email, password: "kilogy-demo" }); setError(null); }}>
                   Use {ROLE_LABEL[a.role].toLowerCase()} account
                 </Button>
@@ -94,7 +94,7 @@ export function SignInPage() {
             </div>
           </div>
 
-          <p className="si-footer-link">Shipping with Kilogy? <Link to="/shipments/new">Get a quote without signing in</Link></p>
+          <p className="si-footer-link">Shipping with Kilogy? <Link to="/quote">Request a quote without signing in</Link></p>
         </div>
       </main>
     </div>

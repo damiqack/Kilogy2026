@@ -106,3 +106,50 @@
 
 /* Links inside running text are underlined so they stand out without relying on colour. */
 .pub-draft a, .ct-form .ant-checkbox-wrapper a, .lg-doc p a, .ct-box a { text-decoration: underline; }
+
+/* Quote request page (QuoteRequest.tsx). Classes start with qr-. */
+.qr-hero { padding-bottom: 48px; }
+.qr-trust { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.qr-trust li { display: flex; gap: 10px; align-items: flex-start; }
+.qr-trust .anticon { font-size: 22px; color: #7fbde7; margin-top: 2px; }
+.qr-trust b { display: block; font-size: 15px; color: #fff; }
+.qr-trust span { font-size: 14px; color: rgba(255,255,255,0.82); }
+.qr-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; padding-top: 40px; }
+.qr-step { margin: 24px 0 0; padding: 22px 22px 6px; border: 1px solid #e5eaf2; border-radius: 14px; background: #fff; min-width: 0; }
+.qr-step legend { display: flex; align-items: center; gap: 10px; float: left; width: 100%; margin: 0 0 16px; padding: 0; font-size: 17px; font-weight: 650; color: var(--k-navy); }
+.qr-step legend + * { clear: both; }
+.qr-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--k-navy); color: #fff; font-size: 14px; font-weight: 700; flex: none; }
+.qr-form > .ant-form-item:first-of-type { margin-top: 24px; }
+.qr-form .ant-btn-primary.ant-btn-lg { margin-top: 4px; }
+.qr-aside { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+.qr-card { border: 1px solid #e5eaf2; border-radius: 14px; overflow: hidden; background: #fff; }
+.qr-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.qr-card-body { padding: 18px 20px 20px; }
+.qr-card h3 { margin: 0 0 12px; font-size: 16px; }
+.qr-next { margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 12px; }
+.qr-next li { padding-left: 4px; }
+.qr-next b { display: block; font-size: 14.5px; color: #0f172a; }
+.qr-next span { font-size: 13.5px; line-height: 1.5; color: #475569; }
+.qr-brand { padding: 20px; border-radius: 14px; background: var(--k-navy); color: rgba(255,255,255,0.86); }
+.qr-brand p { margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
+.qr-lanes span { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #7fbde7; margin-bottom: 4px; }
+.qr-byline { padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 13px !important; color: rgba(255,255,255,0.7); }
+.qr-done { max-width: none; }
+.qr-summary { margin: 20px 0; padding: 16px 18px; border-radius: 10px; background: #fff; border: 1px solid #bbf7d0; display: grid; gap: 8px; }
+.qr-summary div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; font-size: 14.5px; }
+.qr-summary dt { color: #556377; }
+.qr-summary dd { margin: 0; color: #0f172a; }
+.qr-fine { font-size: 13.5px !important; color: #3f6212 !important; }
+.qr-done-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.qr-logos { margin-top: 56px; }
+.ct-box a, .qr-form .ant-checkbox-wrapper a { text-decoration: underline; }
+@media (max-width: 960px) {
+  .qr-grid { grid-template-columns: minmax(0, 1fr); }
+  .qr-aside { position: static; }
+}
+@media (max-width: 640px) {
+  .qr-step { padding: 16px 14px 2px; }
+  .qr-summary div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+.pub-hero p a { color: #fff; text-decoration: underline; }
+.qr-unit .ant-form-item-optional { display: none; }

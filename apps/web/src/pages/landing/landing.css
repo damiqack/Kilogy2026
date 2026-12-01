@@ -68,7 +68,7 @@
 .lp-track span, .lp-track time { font-size: 13px; color: #556377; }
 .lp-track time { white-space: nowrap; }
 
-.lp-numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 96px; padding-top: 32px; padding-bottom: 32px; border-top: 1px solid #e5eaf2; border-bottom: 1px solid #e5eaf2; }
+.lp-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 96px; padding-top: 32px; padding-bottom: 32px; border-top: 1px solid #e5eaf2; border-bottom: 1px solid #e5eaf2; }
 .lp-numbers b { display: block; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: #0b1f4d; font-variant-numeric: tabular-nums; }
 .lp-numbers span { font-size: 14px; color: #556377; }
 
@@ -137,7 +137,7 @@
   .lp-quote .ant-btn { grid-column: 1 / -1; margin: 8px 0 0; height: 46px; }
   .lp-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .lp-split.is-reversed .lp-split-copy { order: 0; }
-  .lp-numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lp-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lp-hero-photo { inset: 0; }
   .klogos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .klogos li:last-child { grid-column: span 2; }

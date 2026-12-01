@@ -9,28 +9,26 @@ import { CarrierLogos } from "../../components/CarrierLogos";
 import { ModeIcon } from "../../components/ModeIcon";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { PublicFooter, PublicHeader, useScrollOnNavigate } from "../../components/PublicChrome";
-import { CARRIERS } from "../../data/carriers";
-import { isDelayed, isDelivered, isInTransit } from "../../data/insights";
-import { useStore } from "../../data/store";
-import { CARGO_TYPES, DESTINATIONS, HERO, NETWORK, ORIGINS, QUOTE_POINTS, RATE_SAMPLE, SLIDES, STEPS, TRACK_POINTS } from "./content";
+import { CARGO_TYPES, DESTINATIONS, FACTS, HERO, NETWORK, ORIGINS, QUOTE_POINTS, RATE_SAMPLE, SLIDES, STEPS, TRACK_POINTS, TRACK_SAMPLE } from "./content";
 import "./landing.css";
 import { STEP_ART } from "./StepArt";
 
-/** Public homepage at "/". */
+/**
+ * Public landing page at "/" for customers. Every call to action goes to the public quote page
+ * (/quote); nothing here links into the admin app or shows its data.
+ */
 export function LandingPage() {
   const navigate = useNavigate();
-  const { shipments } = useStore();
   useScrollOnNavigate();
   const [from, setFrom] = useState(ORIGINS[0].value);
   const [to, setTo] = useState(DESTINATIONS[0].value);
   const [cargo, setCargo] = useState(CARGO_TYPES[0]);
   const [weight, setWeight] = useState("500 kg");
   const [when, setWhen] = useState(dayjs().add(3, "day"));
-  const findOptions = () => navigate(`/shipments/new?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
-
-  const onTime = shipments.length ? (100 * shipments.filter((s) => !isDelayed(s)).length) / shipments.length : 100;
-  const tracked = shipments.find(isInTransit) ?? shipments[0];
-  const connected = CARRIERS.filter((c) => c.status !== "planned").length;
+  const findOptions = () => {
+    const q = new URLSearchParams({ from, to, cargo, weight, date: when.format("YYYY-MM-DD") });
+    navigate(`/quote?${q}`);
+  };
 
   return (
     <div className="lp">
@@ -44,7 +42,7 @@ export function LandingPage() {
           <h1>{HERO.title}</h1>
           <p>{HERO.body}</p>
           <div className="lp-hero-ctas">
-            <Button type="primary" size="large" onClick={() => navigate("/shipments/new")}>Start a quote <ArrowRightOutlined /></Button>
+            <Button type="primary" size="large" onClick={() => navigate("/quote")}>Get a quote <ArrowRightOutlined /></Button>
           </div>
         </div>
       </section>
@@ -56,7 +54,7 @@ export function LandingPage() {
           <label><span>Cargo</span><Select aria-label="Cargo type" value={cargo} onChange={setCargo} options={CARGO_TYPES.map((c) => ({ value: c, label: c }))} variant="borderless" /></label>
           <label><span>Weight</span><Input aria-label="Weight" value={weight} onChange={(e) => setWeight(e.target.value)} variant="borderless" /></label>
           <label><span>Ship date</span><DatePicker aria-label="Ship date" value={when} onChange={(d) => d && setWhen(d)} format="MMM D" variant="borderless" allowClear={false} suffixIcon={<CalendarOutlined />} /></label>
-          <Button type="primary" htmlType="submit" size="large">Compare options</Button>
+          <Button type="primary" htmlType="submit" size="large">Continue to quote</Button>
         </form>
       </div>
 
@@ -90,7 +88,7 @@ export function LandingPage() {
           <span className="lp-eyebrow is-dark">Quotes</span>
           <h2 className="lp-h2">See every option before you commit.</h2>
           <ul className="lp-checks">{QUOTE_POINTS.map((p) => <li key={p}><CheckOutlined />{p}</li>)}</ul>
-          <Link to="/shipments/new" className="lp-link">Try a quote <ArrowRightOutlined /></Link>
+          <Link to="/quote" className="lp-link">Request a quote <ArrowRightOutlined /></Link>
         </div>
         <div className="lp-panel">
           <div className="lp-panel-head"><b>Montreal → Kinshasa</b><span>500 kg · general cargo</span></div>
@@ -112,38 +110,33 @@ export function LandingPage() {
           <span className="lp-eyebrow is-dark">Tracking</span>
           <h2 className="lp-h2">Know where every box is, and what could slow it down.</h2>
           <ul className="lp-checks">{TRACK_POINTS.map((p) => <li key={p}><CheckOutlined />{p}</li>)}</ul>
-          <Link to="/tracking" className="lp-link">See live tracking <ArrowRightOutlined /></Link>
+          <Link to="/quote" className="lp-link">Start with a quote <ArrowRightOutlined /></Link>
         </div>
-        {tracked && (
-          <div className="lp-panel">
-            <div className="lp-panel-head"><Link to={`/shipments/${tracked.id}`} className="mono">{tracked.trackingId}</Link><span>{tracked.selected.carrier_name}</span></div>
-            <ol className="lp-track">
-              {tracked.timeline.slice(0, 5).map((t) => (
-                <li key={t.title + t.time} className={`is-${t.state}`}>
-                  <div><b>{t.title}</b><span>{t.location}</span></div>
-                  <time>{dayjs(t.time).format("MMM D, HH:mm")}</time>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
+        <div className="lp-panel">
+          <div className="lp-panel-head"><b className="mono">KLG-SAMPLE-0001</b><span>Montreal → Lagos · air</span></div>
+          <ol className="lp-track">
+            {TRACK_SAMPLE.map((t) => (
+              <li key={t.title} className={`is-${t.state}`}>
+                <div><b>{t.title}</b><span>{t.location}</span></div>
+                <time>{t.time}</time>
+              </li>
+            ))}
+          </ol>
+          <p className="lp-panel-note">Sample shipment for illustration.</p>
+        </div>
       </section>
 
-      <section className="lp-wrap lp-numbers" aria-label="Prototype data">
-        <div><b>{shipments.length}</b><span>shipments in the demo</span></div>
-        <div><b>{shipments.filter(isInTransit).length}</b><span>moving right now</span></div>
-        <div><b>{shipments.filter(isDelivered).length}</b><span>delivered</span></div>
-        <div><b>{Math.round(onTime)}%</b><span>on schedule</span></div>
-        <div><b>{connected}</b><span>carriers connected</span></div>
+      <section className="lp-wrap lp-numbers" aria-label="Kilogy at a glance">
+        {FACTS.map((f) => <div key={f.label}><b>{f.value}</b><span>{f.label}</span></div>)}
       </section>
 
       <section className="lp-wrap">
         <div className="lp-cta" style={{ backgroundImage: `linear-gradient(90deg, rgba(11,31,77,0.96) 0%, rgba(11,31,77,0.85) 45%, rgba(11,31,77,0.35) 100%), url(${cta})` }}>
           <div>
             <h2>Moving goods between Canada and Africa?</h2>
-            <p>Run a quote on a real lane and see how Kilogy ranks the options.</p>
+            <p>Tell us about your shipment and we will come back with the options for your lane.</p>
           </div>
-          <Button size="large" onClick={() => navigate("/shipments/new")}>Start a quote <ArrowRightOutlined /></Button>
+          <Button size="large" onClick={() => navigate("/quote")}>Get a quote <ArrowRightOutlined /></Button>
         </div>
       </section>
 

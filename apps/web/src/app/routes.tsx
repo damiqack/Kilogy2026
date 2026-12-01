@@ -25,21 +25,23 @@ import { SignInPage } from "../pages/SignIn";
 import { AboutPage } from "../pages/public/About";
 import { ContactPage } from "../pages/public/Contact";
 import { LegalPage } from "../pages/public/Legal";
+import { QuoteRequestPage } from "../pages/public/QuoteRequest";
 
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Public homepage (no app shell) */}
+      {/* Public site for customers (no app shell). It links to /quote, never into the admin app. */}
       <Route index element={<LandingPage />} />
+      <Route path="quote" element={<QuoteRequestPage />} />
       <Route path="about" element={<AboutPage />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="legal" element={<LegalPage />} />
-      {/* Staff sign-in (administrators and developers only) */}
+      {/* Administrator sign-in; lands on the dashboard */}
       <Route path="login" element={<SignInPage />} />
       <Route path="sign-in" element={<Navigate to="/login" replace />} />
 
-      {/* App. Pages are open in the prototype; wrap an element in <RequireAuth> to make it staff-only. */}
-      <Route element={<AppLayout />}>
+      {/* Admin app: every page below needs an administrator sign-in. The public site never links here. */}
+      <Route element={<RequireAuth roles={["admin"]}><AppLayout /></RequireAuth>}>
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="shipments" element={<ShipmentsPage />} />
         <Route path="shipments/new" element={<NewShipmentPage />} />
@@ -48,7 +50,7 @@ export function AppRoutes() {
         <Route path="quotes/new" element={<NewShipmentPage />} />
         <Route path="quotes/:id" element={<QuoteDetailPage />} />
         <Route path="carriers" element={<CarriersPage />} />
-        <Route path="integrations" element={<RequireAuth><IntegrationHubPage /></RequireAuth>} />
+        <Route path="integrations" element={<IntegrationHubPage />} />
         <Route path="tracking" element={<ControlTowerPage />} />
         {COMING_SOON.map((n) => <Route key={n.path} path={n.path.slice(1)} element={<ComingSoonPage />} />)}
         <Route path="assistant" element={<ComingSoonPage />} />
@@ -57,8 +59,8 @@ export function AppRoutes() {
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="developers" element={<DevelopersPage />} />
-        <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
-        <Route path="reports" element={<RequireAuth roles={["admin"]}><ReportsPage /></RequireAuth>} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="reports" element={<ReportsPage />} />
         <Route path="system" element={<Navigate to="/developers?tab=architecture" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -120,14 +120,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => write(local, HISTORY_KEY, historyAll), [historyAll]);
 
   const team = useMemo(() => DEMO_ACCOUNTS.map((a) => ({ ...a, ...profiles[a.id], notifications: { ...a.notifications, ...profiles[a.id]?.notifications } })), [profiles]);
-  const user = current ? team.find((u) => u.id === current.userId) ?? null : null;
+  // Only administrators sign in to the admin app. An older saved session for another role counts as signed out.
+  const found = current ? team.find((u) => u.id === current.userId) ?? null : null;
+  const user = found?.role === "admin" ? found : null;
 
   const signIn = useCallback<AuthValue["signIn"]>(async (email, password, remember) => {
     await new Promise((r) => setTimeout(r, 350));
     const account = DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === email.trim().toLowerCase());
     const passwords = read<Record<string, string>>(local, PASSWORDS_KEY, {});
     if (!account || password !== (passwords[account.id] ?? DEMO_PASSWORD)) {
-      return { ok: false, error: "That email and password don't match a Kilogy staff account." };
+      return { ok: false, error: "That email and password don't match a Kilogy administrator account." };
+    }
+    if (account.role !== "admin") {
+      return { ok: false, error: "This sign-in is for Kilogy administrators only." };
     }
     const s: Session = { userId: account.id, signedInAt: new Date().toISOString() };
     write(remember ? local : session, SESSION_KEY, s);

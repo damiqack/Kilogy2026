@@ -61,23 +61,40 @@ export const QUOTE_POINTS = [
   "Each option shows price, transit time and on-time record",
   "The AI engine explains why it ranked an option first",
 ];
+/** Sample timeline for the tracking preview (illustrative; not a real shipment). */
+export const TRACK_SAMPLE: { title: string; location: string; time: string; state: "done" | "current" | "upcoming" }[] = [
+  { title: "Shipment booked", location: "Montreal, Canada", time: "Mar 3, 09:12", state: "done" },
+  { title: "Picked up", location: "Montreal, Canada", time: "Mar 3, 15:40", state: "done" },
+  { title: "Departed", location: "Montréal-Trudeau (YUL)", time: "Mar 4, 21:05", state: "done" },
+  { title: "In transit via hub", location: "Addis Ababa Bole (ADD)", time: "Mar 5, 18:30", state: "current" },
+  { title: "Out for delivery", location: "Lagos, Nigeria", time: "Est. Mar 7", state: "upcoming" },
+];
+
+/** Plain facts for the numbers band. */
+export const FACTS = [
+  { value: "3", label: "transport modes compared in one quote" },
+  { value: "15", label: "carriers and platforms in our integration plan" },
+  { value: "5 → 6", label: "Canadian origins to African destinations" },
+  { value: "1", label: "shipment record from quote to delivery" },
+];
+
 export const TRACK_POINTS = [
   "One timeline across every carrier on the route",
   "Delay risk from weather, customs and carrier history",
   "Alerts when a shipment needs a decision",
 ];
 
-/** Footer link columns. Every link points at a page or section that exists in the prototype. */
+/** Footer link columns. The public site only links to public pages, never into the admin app. */
 export const FOOTER_COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
   { title: "Product", links: [
-    { label: "Get a quote", to: "/shipments/new" },
-    { label: "Live tracking", to: "/tracking" },
-    { label: "Carriers", to: "/carriers" },
+    { label: "Get a quote", to: "/quote" },
+    { label: "How it works", to: "/#how" },
+    { label: "Network", to: "/#network" },
   ] },
   { title: "Learn", links: [
-    { label: "How it works", to: "/#how" },
     { label: "Quotes", to: "/#quotes" },
     { label: "Tracking", to: "/#tracking" },
+    { label: "Integration notice", to: "/legal#integrations" },
   ] },
   { title: "Company", links: [
     { label: "About us", to: "/about" },

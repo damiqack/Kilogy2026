@@ -26,7 +26,7 @@ export function PublicHeader({ overHero = false }: { overHero?: boolean }) {
         {NAV.map((n) => <Link key={n.label} to={`/${n.href}`}>{n.label}</Link>)}
       </nav>
       <div className="lp-nav-actions">
-        <Button type="primary" onClick={() => navigate("/shipments/new")}>Get a quote</Button>
+        <Button type="primary" onClick={() => navigate("/quote")}>Get a quote</Button>
       </div>
     </header>
   );

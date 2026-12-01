@@ -1,18 +1,23 @@
-import { Button, Card, Empty, Spin, Table } from "antd";
+import { Button, Card, Empty, Segmented, Spin, Table } from "antd";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { QuoteRequestsTable } from "../components/QuoteRequestsTable";
 import { PageHeader } from "../components/PageHeader";
 import { listQuotes } from "../data/api";
 import { useStore } from "../data/store";
 import type { Quote } from "../data/types";
 import { dateTime, place } from "../lib/format";
 import { cad } from "../lib/money";
+import { readQuoteRequests } from "../lib/quoteRequest";
 
 export function QuotesPage() {
   const { quotes: localQuotes } = useStore();
   const navigate = useNavigate();
   const [quotes, setQuotes] = useState<Quote[]>(localQuotes);
   const [loading, setLoading] = useState(true);
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") === "requests" ? "requests" : "quotes";
+  const [requests] = useState(readQuoteRequests);
 
   // Quotes from the API gateway when it is running, plus any made in this browser; without the
   // API the page quietly shows the local quotes, so the prototype works on its own.
@@ -47,6 +52,21 @@ export function QuotesPage() {
           </Button>
         }
       />
+      <Segmented
+        aria-label="Quotes view"
+        style={{ marginBottom: 12 }}
+        value={view}
+        onChange={(v) => setParams(v === "requests" ? { view: "requests" } : {}, { replace: true })}
+        options={[
+          { value: "quotes", label: `Quotes (${quotes.length})` },
+          { value: "requests", label: `Website requests (${requests.length})` },
+        ]}
+      />
+      {view === "requests" ? (
+        <Card size="small" title="Quote requests from the website" extra={<span className="ktiny">Sent by customers from the Get a quote page</span>}>
+          <QuoteRequestsTable rows={requests} />
+        </Card>
+      ) : (
       <Card size="small">
         <Spin spinning={loading}>
           <Table<Quote>
@@ -98,6 +118,7 @@ export function QuotesPage() {
           />
         </Spin>
       </Card>
+      )}
     </>
   );
 }
