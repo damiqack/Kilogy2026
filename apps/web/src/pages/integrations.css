@@ -2,13 +2,13 @@
 .khub-stats { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .khub-stats li { background: #fff; border: 1px solid #e5e9f2; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 .khub-stats b { font-size: 24px; line-height: 1.1; color: #0b1f4d; }
-.khub-stats span { font-size: 13px; color: #475569; }
+.khub-stats span { font-size: 13px; color: #1f2937; }
 .khub-views { margin-bottom: 12px; }
 .khub-name { display: flex; flex-direction: column; }
-.khub-name span { font-size: 12px; color: #556377; }
+.khub-name span { font-size: 12px; color: #1f2937; }
 .khub-caps { display: flex; flex-wrap: wrap; gap: 4px 0; max-width: 360px; }
 .khub-detail { margin: 4px 0 4px 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
-.khub-detail dt { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 2px; }
+.khub-detail dt { font-size: 12px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
 .khub-detail dd { margin: 0; }
 .khub-detail a { text-decoration: underline; }
 .khub-env { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -25,13 +25,13 @@
 .khub-phase-head { display: flex; gap: 10px; align-items: center; }
 .khub-phase-head > .anticon { font-size: 22px; color: #1d4ed8; }
 .khub-phase-head b { display: block; font-size: 15px; }
-.khub-phase-head span { font-size: 13px; color: #475569; }
+.khub-phase-head span { font-size: 13px; color: #1f2937; }
 .khub-phase-head .khub-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #0b1f4d; color: #fff; font-size: 14px; font-weight: 700; }
 .khub-gate { font-size: 13px; color: #334155; }
 .khub-plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .khub-plist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; }
-.khub-outcome { margin-top: auto !important; padding-top: 8px; border-top: 1px solid #e5e9f2; font-size: 13px; color: #475569; }
-.kfilters .ant-select-placeholder { color: #556377 !important; }
+.khub-outcome { margin-top: auto !important; padding-top: 8px; border-top: 1px solid #e5e9f2; font-size: 13px; color: #1f2937; }
+.kfilters .ant-select-placeholder { color: #1f2937 !important; }
 @media (max-width: 1100px) {
   .khub-stats, .khub-road { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

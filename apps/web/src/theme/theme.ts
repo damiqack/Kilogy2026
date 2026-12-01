@@ -40,9 +40,9 @@ export function buildTheme(): ThemeConfig {
       borderRadius: 8,
       borderRadiusLG: 12,
       // Secondary text darkened from antd's default so it meets WCAG AA (4.5:1) on white.
-      colorTextSecondary: "rgba(15,23,42,0.66)",
-      colorTextTertiary: "rgba(15,23,42,0.6)",
-      colorTextDescription: "rgba(15,23,42,0.6)",
+      colorTextSecondary: "rgba(15,23,42,0.88)",
+      colorTextTertiary: "rgba(15,23,42,0.8)",
+      colorTextDescription: "rgba(15,23,42,0.85)",
     },
     components: {
       Layout: { siderBg: brand.navy, headerBg: "#ffffff", headerHeight: 60, headerPadding: "0 24px", bodyBg: brand.canvas },

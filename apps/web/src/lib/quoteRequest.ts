@@ -90,3 +90,26 @@ export function saveInquiry(item: Record<string, unknown>) {
 }
 
 export const readQuoteRequests = () => readInquiries().filter((i) => i.topic === "quote") as unknown as QuoteRequest[];
+
+/** French labels for the options above. Saved values stay in English so admins see one language. */
+const FR: Record<string, string> = {
+  "Importer": "Importateur", "Exporter": "Exportateur", "Manufacturer": "Fabricant", "Retailer or e-commerce business": "Détaillant ou commerce électronique",
+  "Freight forwarder or logistics provider": "Transitaire ou fournisseur logistique", "Individual customer": "Particulier", "Other": "Autre",
+  "Commercial cargo": "Marchandises commerciales", "E-commerce shipment": "Envoi de commerce électronique", "Personal shipment": "Envoi personnel",
+  "Industrial cargo": "Marchandises industrielles", "Agricultural products": "Produits agricoles",
+  "Air freight": "Fret aérien", "Ocean freight — FCL": "Fret maritime — FCL (conteneur complet)", "Ocean freight — LCL": "Fret maritime — LCL (groupage)",
+  "Road freight": "Transport routier", "Courier or express": "Messagerie ou express", "Multimodal": "Multimodal", "Not sure — recommend an option": "Je ne sais pas — recommandez une option",
+  "Port-to-port": "Port à port", "Airport-to-airport": "Aéroport à aéroport", "Door-to-door": "Porte-à-porte", "Door-to-port": "Porte à port", "Port-to-door": "Port à porte",
+  "Warehouse and distribution": "Entreposage et distribution", "Customs coordination": "Coordination douanière",
+  "metric tonnes": "tonnes métriques", "Cartons": "Cartons", "Pallets": "Palettes", "Crates": "Caisses", "Containers": "Conteneurs",
+  "20-foot": "20 pieds", "40-foot": "40 pieds", "40-foot high cube": "40 pieds high cube", "Not applicable": "Sans objet",
+  "Lowest available cost": "Coût le plus bas", "Fastest available delivery": "Livraison la plus rapide", "Balanced cost and speed": "Équilibre coût et rapidité",
+  "Most reliable option": "Option la plus fiable", "Lower environmental impact": "Impact environnemental réduit", "Expert recommendation": "Recommandation d'expert",
+  "Yes": "Oui", "No": "Non", "Not sure": "Je ne sais pas", "Please advise": "Veuillez me conseiller",
+};
+
+/** Select options in the visitor's language; the value saved is always the English text. */
+export const optionsFor = (list: string[], lang: "en" | "fr") => list.map((x) => ({ value: x, label: lang === "fr" ? FR[x] ?? x : x }));
+
+export const ACK_FR = "J'ai lu la Politique de confidentialité de KILOGY et je comprends que mes renseignements serviront à répondre à ma demande de soumission et à coordonner les services logistiques pertinents.";
+export const MARKETING_FR = "J'accepte de recevoir des nouvelles et des communications marketing de KILOGY. Je comprends que je peux me désabonner en tout temps.";

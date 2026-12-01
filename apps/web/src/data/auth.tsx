@@ -1,170 +1,172 @@
+import { Button, Result, Spin } from "antd";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Button, Result } from "antd";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import { ApiCallError, apiRequest } from "../lib/http";
+import { moduleLabel, type Action, type ModuleId, type PermissionSet, type Role } from "./access";
+
+export { ROLE_LABEL } from "./access";
+export type { Role } from "./access";
 
 /**
- * Staff sign-in for the prototype. Only Kilogy administrators and developers sign in;
- * shippers use the public quote flow without an account.
- *
- * PROTOTYPE ONLY: accounts and passwords live in the browser so the flow can be demoed without
- * a backend. Real sign-in must be handled by the API gateway (hashed passwords, server-side
- * sessions or short-lived tokens). Never put real credentials in this file.
+ * Staff sign-in, backed by the Kilogy API (services/api: /v1/auth). The API checks passwords
+ * (hashed), issues a signed session token and decides permissions; the app keeps the token and
+ * shows each person only the modules they may use.
  */
-
-export type Role = "admin" | "developer";
-
-export interface StaffUser {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  title: string;
-  team: string;
-  phone: string;
-  timeZone: string;
-  language: "en" | "fr";
-  joinedAt: string;
-  twoFactor: boolean;
-  notifications: Record<NotificationKey, boolean>;
-}
 
 export type NotificationKey = "exceptions" | "delayRisk" | "integrationErrors" | "weeklySummary";
 
-export const ROLE_LABEL: Record<Role, string> = { admin: "Administrator", developer: "Developer" };
-
-/** What each role can do; shown on the profile's Access tab. */
-export const PERMISSIONS: { label: string; roles: Role[] }[] = [
-  { label: "View all shipments and quotes", roles: ["admin", "developer"] },
-  { label: "Create and manage API keys", roles: ["admin", "developer"] },
-  { label: "Use the sandbox environment", roles: ["admin", "developer"] },
-  { label: "View integration and webhook logs", roles: ["admin", "developer"] },
-  { label: "Manage carrier integrations", roles: ["admin"] },
-  { label: "Manage team members and roles", roles: ["admin"] },
-  { label: "View billing and payments", roles: ["admin"] },
-  { label: "Edit company settings", roles: ["admin"] },
-];
-
-const DEMO_PASSWORD = "kilogy-demo";
-
-/** Demo accounts (reserved .test domain). Replace with the API's user directory. */
-export const DEMO_ACCOUNTS: StaffUser[] = [
-  {
-    id: "usr_admin", name: "Yannick Nkayilu", email: "admin@kilogy.test", role: "admin", title: "Platform administrator",
-    team: "Kilogy operations", phone: "", timeZone: "America/Toronto", language: "en", joinedAt: "2026-09-08", twoFactor: false,
-    notifications: { exceptions: true, delayRisk: true, integrationErrors: true, weeklySummary: true },
-  },
-  {
-    id: "usr_dev", name: "Jordan Lee", email: "dev@kilogy.test", role: "developer", title: "Integration engineer",
-    team: "Platform engineering", phone: "", timeZone: "America/Los_Angeles", language: "en", joinedAt: "2026-09-15", twoFactor: false,
-    notifications: { exceptions: false, delayRisk: false, integrationErrors: true, weeklySummary: true },
-  },
-];
+export interface StaffUser {
+  id: string;
+  username: string;
+  name: string;
+  email: string;
+  businessAddress: string;
+  role: Role;
+  roleLabel: string;
+  department: string;
+  title: string;
+  phone: string;
+  timeZone: string;
+  language: "en" | "fr";
+  twoFactor: boolean;
+  notifications: Record<NotificationKey, boolean>;
+  status: "invited" | "active" | "suspended";
+  mustChangePassword: boolean;
+  permissions: PermissionSet;
+  customPermissions: boolean;
+  createdAt: string;
+  lastSignInAt: string | null;
+  signIns: SignInRecord[];
+}
 
 export interface SignInRecord { at: string; device: string }
 
-const SESSION_KEY = "kilogy.session";
-const PROFILES_KEY = "kilogy.profiles";
-const PASSWORDS_KEY = "kilogy.passwords";
-const HISTORY_KEY = "kilogy.signins";
-
-// Storage can be blocked (private windows); every read and write is wrapped.
-function read<T>(store: Storage | undefined, key: string, fallback: T): T {
-  try {
-    const raw = store?.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function write(store: Storage | undefined, key: string, value: unknown) {
-  try {
-    if (value === null) store?.removeItem(key);
-    else store?.setItem(key, JSON.stringify(value));
-  } catch {
-    /* ignore */
-  }
-}
-const local = typeof window !== "undefined" ? window.localStorage : undefined;
-const session = typeof window !== "undefined" ? window.sessionStorage : undefined;
-
-function deviceName() {
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  const browser = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Browser";
-  const os = /Mac OS X/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Linux/.test(ua) ? "Linux" : "";
-  return os ? `${browser} on ${os}` : browser;
-}
-
-interface Session { userId: string; signedInAt: string }
+type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 interface AuthValue {
   user: StaffUser | null;
+  /** false while the saved session is being checked with the API. */
+  ready: boolean;
+  /** When this browser session signed in. */
   signedInAt: string | null;
   history: SignInRecord[];
-  /** Sign-ins for every staff account, keyed by user id (used by admin reports). */
-  allHistory: Record<string, SignInRecord[]>;
-  signIn: (email: string, password: string, remember: boolean) => Promise<{ ok: true } | { ok: false; error: string }>;
+  token: string | null;
+  signIn: (identifier: string, password: string, remember: boolean) => Promise<Result<{ mustChangePassword: boolean }>>;
   signOut: () => void;
-  updateProfile: (patch: Partial<StaffUser>) => void;
-  changePassword: (current: string, next: string) => { ok: true } | { ok: false; error: string };
-  team: StaffUser[];
+  updateProfile: (patch: Partial<StaffUser>) => Promise<Result>;
+  changePassword: (current: string, next: string) => Promise<Result>;
+  can: (module: ModuleId, action?: Action) => boolean;
+  /** Calls the API as the signed-in user; signs out if the session has ended. */
+  call: <T>(path: string, opts?: { method?: string; body?: unknown }) => Promise<T>;
 }
+
+const TOKEN_KEY = "kilogy.token";
+const SIGNED_IN_KEY = "kilogy.signedInAt";
+
+function readToken(): { token: string | null; remember: boolean } {
+  try {
+    const local = localStorage.getItem(TOKEN_KEY);
+    if (local) return { token: local, remember: true };
+    return { token: sessionStorage.getItem(TOKEN_KEY), remember: false };
+  } catch {
+    return { token: null, remember: false };
+  }
+}
+function storeToken(token: string | null, remember: boolean) {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    if (token) (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+  } catch {
+    /* storage blocked: the session lasts until the page is closed */
+  }
+}
+const errorText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Try again.");
 
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [profiles, setProfiles] = useState<Record<string, Partial<StaffUser>>>(() => read(local, PROFILES_KEY, {}));
-  const [current, setCurrent] = useState<Session | null>(() => read<Session | null>(local, SESSION_KEY, null) ?? read<Session | null>(session, SESSION_KEY, null));
-  const [historyAll, setHistoryAll] = useState<Record<string, SignInRecord[]>>(() => read(local, HISTORY_KEY, {}));
+  const [{ token, remember }, setSession] = useState(readToken);
+  const [user, setUser] = useState<StaffUser | null>(null);
+  const [ready, setReady] = useState(!readToken().token);
+  const [signedInAt, setSignedInAt] = useState<string | null>(() => {
+    try { return sessionStorage.getItem(SIGNED_IN_KEY) ?? localStorage.getItem(SIGNED_IN_KEY); } catch { return null; }
+  });
 
-  useEffect(() => write(local, PROFILES_KEY, profiles), [profiles]);
-  useEffect(() => write(local, HISTORY_KEY, historyAll), [historyAll]);
-
-  const team = useMemo(() => DEMO_ACCOUNTS.map((a) => ({ ...a, ...profiles[a.id], notifications: { ...a.notifications, ...profiles[a.id]?.notifications } })), [profiles]);
-  // Only administrators sign in to the admin app. An older saved session for another role counts as signed out.
-  const found = current ? team.find((u) => u.id === current.userId) ?? null : null;
-  const user = found?.role === "admin" ? found : null;
-
-  const signIn = useCallback<AuthValue["signIn"]>(async (email, password, remember) => {
-    await new Promise((r) => setTimeout(r, 350));
-    const account = DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === email.trim().toLowerCase());
-    const passwords = read<Record<string, string>>(local, PASSWORDS_KEY, {});
-    if (!account || password !== (passwords[account.id] ?? DEMO_PASSWORD)) {
-      return { ok: false, error: "That email and password don't match a Kilogy administrator account." };
-    }
-    if (account.role !== "admin") {
-      return { ok: false, error: "This sign-in is for Kilogy administrators only." };
-    }
-    const s: Session = { userId: account.id, signedInAt: new Date().toISOString() };
-    write(remember ? local : session, SESSION_KEY, s);
-    write(remember ? session : local, SESSION_KEY, null);
-    setCurrent(s);
-    setHistoryAll((h) => ({ ...h, [account.id]: [{ at: s.signedInAt, device: deviceName() }, ...(h[account.id] ?? [])].slice(0, 10) }));
-    return { ok: true };
+  const setToken = useCallback((t: string | null, keep: boolean) => {
+    storeToken(t, keep);
+    setSession({ token: t, remember: keep });
   }, []);
 
   const signOut = useCallback(() => {
-    write(local, SESSION_KEY, null);
-    write(session, SESSION_KEY, null);
-    setCurrent(null);
-  }, []);
+    setToken(null, false);
+    setUser(null);
+    setSignedInAt(null);
+    try { sessionStorage.removeItem(SIGNED_IN_KEY); localStorage.removeItem(SIGNED_IN_KEY); } catch { /* ignore */ }
+  }, [setToken]);
 
-  const updateProfile = useCallback((patch: Partial<StaffUser>) => {
-    if (!current) return;
-    setProfiles((p) => ({ ...p, [current.userId]: { ...p[current.userId], ...patch } }));
-  }, [current]);
+  // Check a saved session with the API on load.
+  useEffect(() => {
+    if (!token || user) return;
+    let cancelled = false;
+    apiRequest<{ user: StaffUser }>("/v1/auth/me", { token })
+      .then((r) => { if (!cancelled) setUser(r.user); })
+      .catch((e) => { if (!cancelled && e instanceof ApiCallError && e.status === 401) signOut(); })
+      .finally(() => { if (!cancelled) setReady(true); });
+    return () => { cancelled = true; };
+  }, [token, user, signOut]);
 
-  const changePassword = useCallback<AuthValue["changePassword"]>((oldPw, newPw) => {
-    if (!current) return { ok: false, error: "Sign in first." };
-    const passwords = read<Record<string, string>>(local, PASSWORDS_KEY, {});
-    if (oldPw !== (passwords[current.userId] ?? DEMO_PASSWORD)) return { ok: false, error: "Your current password is incorrect." };
-    write(local, PASSWORDS_KEY, { ...passwords, [current.userId]: newPw });
-    return { ok: true };
-  }, [current]);
+  const call = useCallback(async <T,>(path: string, opts: { method?: string; body?: unknown } = {}) => {
+    try {
+      return await apiRequest<T>(path, { ...opts, token });
+    } catch (e) {
+      if (e instanceof ApiCallError && e.status === 401) signOut();
+      throw e;
+    }
+  }, [token, signOut]);
 
-  const value: AuthValue = {
-    user, signedInAt: current?.signedInAt ?? null, history: user ? historyAll[user.id] ?? [] : [], allHistory: historyAll,
-    signIn, signOut, updateProfile, changePassword, team,
-  };
+  const signIn = useCallback<AuthValue["signIn"]>(async (identifier, password, keep) => {
+    try {
+      const r = await apiRequest<{ token: string; user: StaffUser }>("/v1/auth/login", { body: { identifier, password, remember: keep } });
+      setToken(r.token, keep);
+      setUser(r.user);
+      setReady(true);
+      const at = new Date().toISOString();
+      setSignedInAt(at);
+      try { (keep ? localStorage : sessionStorage).setItem(SIGNED_IN_KEY, at); } catch { /* ignore */ }
+      return { ok: true, mustChangePassword: r.user.mustChangePassword };
+    } catch (e) {
+      return { ok: false, error: errorText(e) };
+    }
+  }, [setToken]);
+
+  const updateProfile = useCallback<AuthValue["updateProfile"]>(async (patch) => {
+    try {
+      const r = await call<{ user: StaffUser }>("/v1/auth/me", { method: "PATCH", body: patch });
+      setUser(r.user);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: errorText(e) };
+    }
+  }, [call]);
+
+  const changePassword = useCallback<AuthValue["changePassword"]>(async (current, next) => {
+    try {
+      const r = await call<{ token: string; user: StaffUser }>("/v1/auth/change-password", { body: { current, next, remember } });
+      setToken(r.token, remember);
+      setUser(r.user);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: errorText(e) };
+    }
+  }, [call, remember, setToken]);
+
+  const can = useCallback((module: ModuleId, action: Action = "view") => !!user?.permissions[module]?.includes(action), [user]);
+
+  const value = useMemo<AuthValue>(() => ({
+    user, ready, signedInAt, history: user?.signIns ?? [], token, signIn, signOut, updateProfile, changePassword, can, call,
+  }), [user, ready, signedInAt, token, signIn, signOut, updateProfile, changePassword, can, call]);
+
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
@@ -174,15 +176,20 @@ export function useAuth() {
   return ctx;
 }
 
-/** Wrap a route element so only signed-in staff (optionally only some roles) can open it. */
-export function RequireAuth({ children, roles }: { children: ReactNode; roles?: Role[] }) {
-  const { user } = useAuth();
+/**
+ * Only signed-in staff get past this; with a module, only those allowed to view it.
+ * Staff who still have a temporary password are sent to set their own first.
+ */
+export function RequireAuth({ children, module }: { children: ReactNode; module?: ModuleId }) {
+  const { user, ready, can } = useAuth();
   const { pathname, search } = useLocation();
+  if (!ready) return <div style={{ display: "grid", placeItems: "center", minHeight: "60vh" }}><Spin size="large" /></div>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(pathname + search)}`} replace />;
-  if (roles && !roles.includes(user.role)) {
+  if (user.mustChangePassword) return <Navigate to={`/login?step=password&next=${encodeURIComponent(pathname + search)}`} replace />;
+  if (module && !can(module)) {
     return (
-      <Result status="403" title={`${roles.map((r) => ROLE_LABEL[r]).join(" or ")} access only`}
-        subTitle={`You're signed in as a ${ROLE_LABEL[user.role].toLowerCase()}. Ask an administrator if you need this page.`}
+      <Result status="403" title={`You don't have access to ${moduleLabel(module)}`}
+        subTitle="Ask a super admin to give you access on the Access control page."
         extra={<Link to="/dashboard"><Button type="primary">Back to dashboard</Button></Link>} />
     );
   }

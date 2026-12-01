@@ -3,6 +3,7 @@ import enUS from "antd/locale/en_US";
 import { useMemo, type ReactNode } from "react";
 import { BrowserRouter, HashRouter, MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../data/auth";
+import { LanguageProvider } from "../components/Lang";
 import { StoreProvider } from "../data/store";
 import { buildTheme } from "../theme/theme";
 
@@ -25,7 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <AntApp>
         <StoreProvider>
           <Router>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider><LanguageProvider>{children}</LanguageProvider></AuthProvider>
           </Router>
         </StoreProvider>
       </AntApp>

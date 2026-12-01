@@ -1,5 +1,6 @@
 import { LeftOutlined, PauseOutlined, CaretRightOutlined, RightOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
+import { useLang } from "./Lang";
 
 export interface Slide {
   src: string;
@@ -18,6 +19,7 @@ const prefersReducedMotion = () =>
  * has a pause button (WCAG 2.2.2) and does not auto-advance when the user prefers reduced motion.
  */
 export function PhotoCarousel({ slides, label, interval = 6000 }: { slides: Slide[]; label: string; interval?: number }) {
+  const { t } = useLang();
   const n = slides.length;
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -44,7 +46,7 @@ export function PhotoCarousel({ slides, label, interval = 6000 }: { slides: Slid
       <div className="kcar-viewport">
         <div className="kcar-track" style={{ transform: `translateX(-${index * 100}%)` }} aria-live={stopped ? "polite" : "off"}>
           {slides.map((s, i) => (
-            <div key={s.src} className="kcar-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${s.title}`} aria-hidden={i !== index}>
+            <div key={s.src} className="kcar-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} ${t("of", "sur")} ${n}: ${s.title}`} aria-hidden={i !== index}>
               <img src={s.src} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
               <div className="kcar-caption">
                 {s.tag && <span className="kcar-tag">{s.tag}</span>}
@@ -54,16 +56,16 @@ export function PhotoCarousel({ slides, label, interval = 6000 }: { slides: Slid
             </div>
           ))}
         </div>
-        <button type="button" className="kcar-arrow is-prev" aria-label="Previous slide" onClick={() => go(index - 1)}><LeftOutlined /></button>
-        <button type="button" className="kcar-arrow is-next" aria-label="Next slide" onClick={() => go(index + 1)}><RightOutlined /></button>
+        <button type="button" className="kcar-arrow is-prev" aria-label={t("Previous slide", "Diapositive précédente")} onClick={() => go(index - 1)}><LeftOutlined /></button>
+        <button type="button" className="kcar-arrow is-next" aria-label={t("Next slide", "Diapositive suivante")} onClick={() => go(index + 1)}><RightOutlined /></button>
       </div>
       <div className="kcar-controls">
-        <button type="button" className="kcar-play" aria-label={stopped ? "Play slideshow" : "Pause slideshow"} onClick={() => setStopped((v) => !v)}>
+        <button type="button" className="kcar-play" aria-label={stopped ? t("Play slideshow", "Lancer le diaporama") : t("Pause slideshow", "Mettre le diaporama en pause")} onClick={() => setStopped((v) => !v)}>
           {stopped ? <CaretRightOutlined /> : <PauseOutlined />}
         </button>
         <div className="kcar-dots">
           {slides.map((s, i) => (
-            <button key={s.src} type="button" aria-label={`Show slide ${i + 1}: ${s.title}`} aria-current={i === index} className={i === index ? "is-on" : ""} onClick={() => go(i)} />
+            <button key={s.src} type="button" aria-label={`${t("Show slide", "Afficher la diapositive")} ${i + 1}: ${s.title}`} aria-current={i === index} className={i === index ? "is-on" : ""} onClick={() => go(i)} />
           ))}
         </div>
       </div>

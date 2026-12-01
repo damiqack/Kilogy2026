@@ -1,5 +1,8 @@
 import dayjs, { type Dayjs } from "dayjs";
-import type { SignInRecord, StaffUser } from "../../data/auth";
+import type { SignInRecord } from "../../data/auth";
+
+/** A staff member as the reports need them (from GET /v1/staff/directory). */
+export interface ReportStaff { id: string; name: string; email: string; roleLabel: string }
 import type { DocumentRecord, Payment, PaymentMethod, Quote, Shipment } from "../../data/types";
 import { USD_TO_CAD } from "../money";
 import {
@@ -13,7 +16,7 @@ export interface ReportData {
   paymentMethods: PaymentMethod[];
   quotes: Quote[];
   documents: DocumentRecord[];
-  team: StaffUser[];
+  team: ReportStaff[];
   signIns: Record<string, SignInRecord[]>;
   inquiries: { ref: string; at: string; topic?: string }[];
   generatedBy: string;
@@ -224,7 +227,7 @@ export function buildReport(data: ReportData, params: ReportParams, periodLabel:
     const inq = data.inquiries.filter((i) => inRange(i.at, from, to));
     sections.push({ id: "users", title: CATEGORY_LABEL.users, intro: "Staff accounts and their sign-ins, plus contact and quote requests received through the website.", tables: [
       T({ title: "Staff accounts", columns: ["Name", "Email", "Role", "Sign-ins in period", "Last sign-in"], kinds: ["text", "text", "text", "int", "text"],
-        rows: signIns.map(([u, rs]) => [u.name, u.email, u.role === "admin" ? "Administrator" : "Developer", rs.length, (data.signIns[u.id] ?? [])[0] ? dayjs(data.signIns[u.id][0].at).format("YYYY-MM-DD HH:mm") : "Never"]) }),
+        rows: signIns.map(([u, rs]) => [u.name, u.email, u.roleLabel, rs.length, (data.signIns[u.id] ?? [])[0] ? dayjs(data.signIns[u.id][0].at).format("YYYY-MM-DD HH:mm") : "Never"]) }),
       T({ title: "Website inquiries", columns: ["Topic", "Requests"], kinds: ["text", "int"],
         rows: groupCount(inq, (i) => i.topic ?? "other").map(([t, xs]) => [t === "quote" ? "Logistics quote" : t[0].toUpperCase() + t.slice(1), xs.length]),
         note: inq.length ? undefined : "No contact or quote requests were received in this period." }),

@@ -8,3 +8,6 @@ __pycache__/
 .DS_Store
 coverage/
 *.tsbuildinfo
+
+# API data (staff accounts and settings saved by the dev server)
+services/api/data/

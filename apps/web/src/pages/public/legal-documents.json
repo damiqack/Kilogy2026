@@ -20,7 +20,7 @@
    {
     "type": "p",
     "lines": [
-     "This Privacy Policy explains how [Full Legal Entity Name], operating the KILOGY platform (\"KILOGY\", \"we\", \"us\" or \"our\"), collects, uses, discloses, stores and protects personal information through our website, applications, quotation forms and related services."
+     "This Privacy Policy explains how Kimuntu Power Inc., operating the KILOGY platform (\"Kimuntu Power\", \"we\", \"us\" or \"our\"), collects, uses, discloses, stores and protects personal information through our website, applications, quotation forms and related services."
     ]
    },
    {
@@ -42,15 +42,15 @@
    {
     "type": "p",
     "lines": [
-     "Legal entity: [Full registered legal name]",
+     "Legal entity: Kimuntu Power Inc.",
      "Business address: [Registered business address]",
-     "Privacy contact: [Privacy email address]",
+     "Privacy contact: contact@kimuntu.co",
      "Website: https://www.kilogy.co"
     ]
    },
    {
     "type": "note",
-    "text": "The legal entity operating KILOGY must be identified before this policy is published."
+    "text": "The KILOGY platform is operated by Kimuntu Power Inc."
    },
    {
     "type": "h",
@@ -108,7 +108,7 @@
    {
     "type": "p",
     "lines": [
-     "Payment card information should be handled by an appropriately selected payment provider wherever possible rather than stored directly by KILOGY."
+     "Payment card information should be handled by an appropriately selected payment provider wherever possible rather than stored directly by Kimuntu Power."
     ]
    },
    {
@@ -196,7 +196,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY may disclose relevant information to:"
+     "Kimuntu Power may disclose relevant information to:"
     ]
    },
    {
@@ -254,7 +254,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY may use AI and analytics to assist with rate comparison, route recommendations, shipment risk analysis, operational forecasting and other logistics decisions."
+     "Kimuntu Power may use AI and analytics to assist with rate comparison, route recommendations, shipment risk analysis, operational forecasting and other logistics decisions."
     ]
    },
    {
@@ -272,7 +272,7 @@
    {
     "type": "p",
     "lines": [
-     "We will not represent an automated recommendation as a guaranteed outcome. Where applicable law requires disclosure, explanation, consent or human review for significant automated decisions, KILOGY will implement the relevant safeguards."
+     "We will not represent an automated recommendation as a guaranteed outcome. Where applicable law requires disclosure, explanation, consent or human review for significant automated decisions, Kimuntu Power will implement the relevant safeguards."
     ]
    },
    {
@@ -372,7 +372,7 @@
    {
     "type": "p",
     "lines": [
-     "To exercise your rights, contact [Privacy email address]. We may need to verify your identity and assess applicable legal exceptions before responding."
+     "To exercise your rights, contact contact@kimuntu.co. We may need to verify your identity and assess applicable legal exceptions before responding."
     ]
    },
    {
@@ -419,7 +419,7 @@
     "type": "p",
     "lines": [
      "Privacy Officer: [Name or title]",
-     "Email: [Privacy email address]",
+     "Email: contact@kimuntu.co",
      "Mailing address: [Business address]"
     ]
    }
@@ -446,7 +446,7 @@
    {
     "type": "p",
     "lines": [
-     "These Terms and Conditions govern access to and use of the KILOGY website, applications and related services operated by [Full Legal Entity Name]."
+     "These Terms and Conditions govern access to and use of the KILOGY website, applications and related services operated by Kimuntu Power Inc.."
     ]
    },
    {
@@ -474,7 +474,7 @@
    {
     "type": "p",
     "lines": [
-     "Depending on the features made available, KILOGY may enable users to:"
+     "Depending on the features made available, Kimuntu Power may enable users to:"
     ]
    },
    {
@@ -496,24 +496,24 @@
    },
    {
     "type": "h",
-    "text": "3. Role of KILOGY"
+    "text": "3. Role of Kimuntu Power"
    },
    {
     "type": "p",
     "lines": [
-     "Unless a separate written agreement expressly states otherwise, KILOGY acts as a technology platform and coordination interface."
+     "Unless a separate written agreement expressly states otherwise, Kimuntu Power acts as a technology platform and coordination interface."
     ]
    },
    {
     "type": "p",
     "lines": [
-     "KILOGY does not automatically act as the carrier, freight forwarder, customs broker, warehouse operator, insurer, payment institution or other regulated service provider for every transaction displayed on the platform."
+     "Kimuntu Power does not automatically act as the carrier, freight forwarder, customs broker, warehouse operator, insurer, payment institution or other regulated service provider for every transaction displayed on the platform."
     ]
    },
    {
     "type": "p",
     "lines": [
-     "The identity of the contracting service provider and the role of KILOGY must be made clear for each applicable service or transaction."
+     "The identity of the contracting service provider and the role of Kimuntu Power must be made clear for each applicable service or transaction."
     ]
    },
    {
@@ -637,7 +637,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY may refuse to facilitate requests that appear unlawful, unsafe or inconsistent with provider requirements."
+     "Kimuntu Power may refuse to facilitate requests that appear unlawful, unsafe or inconsistent with provider requirements."
     ]
    },
    {
@@ -665,7 +665,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY does not guarantee customs clearance or the absence of duties, inspections, delays or penalties."
+     "Kimuntu Power does not guarantee customs clearance or the absence of duties, inspections, delays or penalties."
     ]
    },
    {
@@ -697,7 +697,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY may generate recommendations regarding pricing, carriers, routing, capacity, sustainability, risk and operational performance."
+     "Kimuntu Power may generate recommendations regarding pricing, carriers, routing, capacity, sustainability, risk and operational performance."
     ]
    },
    {
@@ -709,7 +709,7 @@
    {
     "type": "p",
     "lines": [
-     "Users should verify critical information and retain appropriate human oversight for material decisions. KILOGY does not guarantee that an AI recommendation will produce the lowest cost, fastest delivery or best operational outcome."
+     "Users should verify critical information and retain appropriate human oversight for material decisions. Kimuntu Power does not guarantee that an AI recommendation will produce the lowest cost, fastest delivery or best operational outcome."
     ]
    },
    {
@@ -725,7 +725,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY will identify the relevant payment recipient and service provider where required."
+     "Kimuntu Power will identify the relevant payment recipient and service provider where required."
     ]
    },
    {
@@ -759,7 +759,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY cannot guarantee uninterrupted operation of third-party services. Where an integration fails, information may be delayed or a transaction may require manual intervention."
+     "Kimuntu Power cannot guarantee uninterrupted operation of third-party services. Where an integration fails, information may be delayed or a transaction may require manual intervention."
     ]
    },
    {
@@ -811,7 +811,7 @@
    {
     "type": "p",
     "lines": [
-     "Users retain rights in information and materials they lawfully provide. They grant KILOGY the limited rights necessary to process and use those materials to provide the requested services and meet applicable legal obligations."
+     "Users retain rights in information and materials they lawfully provide. They grant Kimuntu Power the limited rights necessary to process and use those materials to provide the requested services and meet applicable legal obligations."
     ]
    },
    {
@@ -871,7 +871,7 @@
    {
     "type": "p",
     "lines": [
-     "To the extent permitted by law, KILOGY does not warrant that third-party information, estimated prices, transit times, tracking events or AI recommendations will always be complete, accurate or uninterrupted."
+     "To the extent permitted by law, Kimuntu Power does not warrant that third-party information, estimated prices, transit times, tracking events or AI recommendations will always be complete, accurate or uninterrupted."
     ]
    },
    {
@@ -967,8 +967,8 @@
    {
     "type": "p",
     "lines": [
-     "Legal entity: [Full Legal Entity Name]",
-     "Email: [Legal or business contact email]",
+     "Legal entity: Kimuntu Power Inc.",
+     "Email: contact@kimuntu.co",
      "Address: [Registered business address]"
     ]
    }
@@ -1001,7 +1001,7 @@
    {
     "type": "p",
     "lines": [
-     "Subject to the technologies actually deployed, KILOGY may use:"
+     "Subject to the technologies actually deployed, Kimuntu Power may use:"
     ]
    },
    {
@@ -1041,7 +1041,7 @@
    },
    {
     "type": "note",
-    "text": "The actual providers must be listed once KILOGY's technology stack is finalized."
+    "text": "The actual providers must be listed once Kimuntu Power's technology stack is finalized."
    },
    {
     "type": "h",
@@ -1056,7 +1056,7 @@
    {
     "type": "p",
     "lines": [
-     "Questions: [Privacy email address]."
+     "Questions: contact@kimuntu.co."
     ]
    }
   ]
@@ -1117,7 +1117,7 @@
    {
     "type": "p",
     "lines": [
-     "Suspected vulnerabilities, unauthorized access or security incidents should be reported promptly to [Security contact email]."
+     "Suspected vulnerabilities, unauthorized access or security incidents should be reported promptly to contact@kimuntu.co."
     ]
    },
    {
@@ -1133,7 +1133,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY may investigate violations and restrict access, preserve relevant evidence, notify affected parties or contact competent authorities where appropriate and legally permitted."
+     "Kimuntu Power may investigate violations and restrict access, preserve relevant evidence, notify affected parties or contact competent authorities where appropriate and legally permitted."
     ]
    }
   ]
@@ -1151,7 +1151,7 @@
    {
     "type": "p",
     "lines": [
-     "This Data Processing Addendum is intended for situations where KILOGY processes personal information on behalf of a business customer."
+     "This Data Processing Addendum is intended for situations where Kimuntu Power processes personal information on behalf of a business customer."
     ]
    },
    {
@@ -1161,7 +1161,7 @@
    {
     "type": "p",
     "lines": [
-     "The parties will document whether the customer acts as controller or equivalent decision-maker and whether KILOGY acts as processor or service provider for each applicable processing activity."
+     "The parties will document whether the customer acts as controller or equivalent decision-maker and whether Kimuntu Power acts as processor or service provider for each applicable processing activity."
     ]
    },
    {
@@ -1177,7 +1177,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY will process personal information only according to documented instructions, the applicable service agreement and legal requirements."
+     "Kimuntu Power will process personal information only according to documented instructions, the applicable service agreement and legal requirements."
     ]
    },
    {
@@ -1193,7 +1193,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY will implement security measures appropriate to the risks and the nature of the information processed."
+     "Kimuntu Power will implement security measures appropriate to the risks and the nature of the information processed."
     ]
    },
    {
@@ -1203,7 +1203,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY will identify relevant subprocessors and establish appropriate contractual safeguards. Notification, authorization and objection procedures will be agreed with the customer where required."
+     "Kimuntu Power will identify relevant subprocessors and establish appropriate contractual safeguards. Notification, authorization and objection procedures will be agreed with the customer where required."
     ]
    },
    {
@@ -1213,7 +1213,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY will notify the customer of qualifying personal information breaches without undue delay, subject to applicable legal requirements and the agreed incident response process."
+     "Kimuntu Power will notify the customer of qualifying personal information breaches without undue delay, subject to applicable legal requirements and the agreed incident response process."
     ]
    },
    {
@@ -1223,7 +1223,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY will provide reasonable assistance to the customer in responding to applicable access, correction, deletion and other rights requests."
+     "Kimuntu Power will provide reasonable assistance to the customer in responding to applicable access, correction, deletion and other rights requests."
     ]
    },
    {
@@ -1243,7 +1243,7 @@
    {
     "type": "p",
     "lines": [
-     "Upon termination or expiry of the services, KILOGY will return or delete personal information as agreed, subject to applicable legal retention requirements."
+     "Upon termination or expiry of the services, Kimuntu Power will return or delete personal information as agreed, subject to applicable legal retention requirements."
     ]
    },
    {
@@ -1289,7 +1289,7 @@
    {
     "type": "p",
     "lines": [
-     "KILOGY may connect with third-party logistics providers, carriers, freight platforms, warehouses, payment processors and other business systems."
+     "Kimuntu Power may connect with third-party logistics providers, carriers, freight platforms, warehouses, payment processors and other business systems."
     ]
    },
    {

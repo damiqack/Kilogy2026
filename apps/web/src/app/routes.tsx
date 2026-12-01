@@ -22,6 +22,10 @@ import { ProfilePage } from "../pages/Profile";
 import { ReportsPage } from "../pages/Reports";
 import { IntegrationHubPage } from "../pages/IntegrationHub";
 import { SignInPage } from "../pages/SignIn";
+import { StaffPage } from "../pages/Staff";
+import { AccessPage } from "../pages/Access";
+import { AssistantPage } from "../pages/Assistant";
+import { CompareCarriersPage } from "../pages/public/CompareCarriers";
 import { AboutPage } from "../pages/public/About";
 import { ContactPage } from "../pages/public/Contact";
 import { LegalPage } from "../pages/public/Legal";
@@ -33,34 +37,37 @@ export function AppRoutes() {
       {/* Public site for customers (no app shell). It links to /quote, never into the admin app. */}
       <Route index element={<LandingPage />} />
       <Route path="quote" element={<QuoteRequestPage />} />
+      <Route path="compare" element={<CompareCarriersPage />} />
       <Route path="about" element={<AboutPage />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="legal" element={<LegalPage />} />
-      {/* Administrator sign-in; lands on the dashboard */}
+      {/* Staff sign-in (super admins, admins, agents); lands on the dashboard */}
       <Route path="login" element={<SignInPage />} />
       <Route path="sign-in" element={<Navigate to="/login" replace />} />
 
-      {/* Admin app: every page below needs an administrator sign-in. The public site never links here. */}
-      <Route element={<RequireAuth roles={["admin"]}><AppLayout /></RequireAuth>}>
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="shipments" element={<ShipmentsPage />} />
-        <Route path="shipments/new" element={<NewShipmentPage />} />
-        <Route path="shipments/:id" element={<ShipmentDetailPage />} />
-        <Route path="quotes" element={<QuotesPage />} />
-        <Route path="quotes/new" element={<NewShipmentPage />} />
-        <Route path="quotes/:id" element={<QuoteDetailPage />} />
-        <Route path="carriers" element={<CarriersPage />} />
-        <Route path="integrations" element={<IntegrationHubPage />} />
-        <Route path="tracking" element={<ControlTowerPage />} />
-        {COMING_SOON.map((n) => <Route key={n.path} path={n.path.slice(1)} element={<ComingSoonPage />} />)}
-        <Route path="assistant" element={<ComingSoonPage />} />
-        <Route path="analytics" element={<AnalyticsPage />} />
-        <Route path="documents" element={<DocumentsPage />} />
-        <Route path="payments" element={<PaymentsPage />} />
-        <Route path="settings" element={<SettingsPage />} />
-        <Route path="developers" element={<DevelopersPage />} />
+      {/* Staff app: signed-in staff only; each page also needs permission to view its module. */}
+      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+        <Route path="dashboard" element={<RequireAuth module="dashboard"><DashboardPage /></RequireAuth>} />
+        <Route path="shipments" element={<RequireAuth module="shipments"><ShipmentsPage /></RequireAuth>} />
+        <Route path="shipments/new" element={<RequireAuth module="shipments"><NewShipmentPage /></RequireAuth>} />
+        <Route path="shipments/:id" element={<RequireAuth module="shipments"><ShipmentDetailPage /></RequireAuth>} />
+        <Route path="quotes" element={<RequireAuth module="quotes"><QuotesPage /></RequireAuth>} />
+        <Route path="quotes/new" element={<RequireAuth module="quotes"><NewShipmentPage /></RequireAuth>} />
+        <Route path="quotes/:id" element={<RequireAuth module="quotes"><QuoteDetailPage /></RequireAuth>} />
+        <Route path="carriers" element={<RequireAuth module="carriers"><CarriersPage /></RequireAuth>} />
+        <Route path="integrations" element={<RequireAuth module="integrations"><IntegrationHubPage /></RequireAuth>} />
+        <Route path="tracking" element={<RequireAuth module="tracking"><ControlTowerPage /></RequireAuth>} />
+        {COMING_SOON.map((n) => <Route key={n.path} path={n.path.slice(1)} element={<RequireAuth module={n.module}><ComingSoonPage /></RequireAuth>} />)}
+        <Route path="assistant" element={<RequireAuth module="assistant"><AssistantPage /></RequireAuth>} />
+        <Route path="analytics" element={<RequireAuth module="analytics"><AnalyticsPage /></RequireAuth>} />
+        <Route path="documents" element={<RequireAuth module="documents"><DocumentsPage /></RequireAuth>} />
+        <Route path="payments" element={<RequireAuth module="payments"><PaymentsPage /></RequireAuth>} />
+        <Route path="settings" element={<RequireAuth module="settings"><SettingsPage /></RequireAuth>} />
+        <Route path="developers" element={<RequireAuth module="developers"><DevelopersPage /></RequireAuth>} />
         <Route path="profile" element={<ProfilePage />} />
-        <Route path="reports" element={<ReportsPage />} />
+        <Route path="reports" element={<RequireAuth module="reports"><ReportsPage /></RequireAuth>} />
+        <Route path="staff" element={<RequireAuth module="staff"><StaffPage /></RequireAuth>} />
+        <Route path="access" element={<RequireAuth module="access"><AccessPage /></RequireAuth>} />
         <Route path="system" element={<Navigate to="/developers?tab=architecture" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

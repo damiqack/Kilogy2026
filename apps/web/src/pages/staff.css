@@ -1,0 +1,24 @@
+/* Manage staff and Access control pages. Classes start with kstaff-. */
+.kstaff-person { display: inline-flex; gap: 10px; align-items: center; }
+.kstaff-person b { display: block; font-weight: 600; }
+.kstaff-person small { display: block; font-size: 12.5px; color: #1f2937; }
+.kstaff-av { font-weight: 700; font-size: 12px !important; background: #0b1f4d !important; }
+.kstaff-av.is-super_admin { background: #7c2d12 !important; }
+.kstaff-av.is-agent { background: #0f766e !important; }
+.kstaff-role { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #e0e7ff; color: #1e3a8a; }
+.kstaff-role.is-super_admin { background: #ffedd5; color: #7c2d12; }
+.kstaff-role.is-agent { background: #ccfbf1; color: #115e59; }
+.kstaff-depts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.kstaff-depts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.kstaff-depts li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.kstaff-secret dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 12px; margin: 16px 0; }
+.kstaff-secret dt { color: #1f2937; font-weight: 600; }
+.kstaff-secret dd { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; word-break: break-all; }
+.kstaff-pw { padding: 4px 10px; border-radius: 6px; background: #f1f5f9; font-size: 15px; letter-spacing: 0.04em; }
+.kaccess-matrix .ant-table-cell { text-align: center; }
+.kaccess-matrix .ant-table-cell:first-child { text-align: left; }
+.kaccess-locked { margin: 12px 0 0; font-size: 13.5px; color: #1f2937; }
+.kaccess-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+@media (max-width: 640px) {
+  .kstaff-secret dl { grid-template-columns: minmax(0, 1fr); }
+}

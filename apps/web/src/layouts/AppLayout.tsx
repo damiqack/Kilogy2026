@@ -1,10 +1,10 @@
-import { BellOutlined, LoginOutlined, MenuOutlined, MessageOutlined, QuestionCircleOutlined, SearchOutlined } from "@ant-design/icons";
+import { BellOutlined, MenuOutlined, MessageOutlined, QuestionCircleOutlined, SearchOutlined } from "@ant-design/icons";
 import { App, Avatar, Badge, Button, Drawer, Dropdown, Grid, Input, Layout, Menu } from "antd";
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { KilogyLogo } from "../components/KilogyLogo";
 import { activeNavPath, NAV_GROUPS, NAV_ITEMS, SETTINGS_ITEM } from "../config/navigation";
-import { initials, ROLE_LABEL, useAuth } from "../data/auth";
+import { initials, useAuth } from "../data/auth";
 import { useStore } from "../data/store";
 
 const { Header, Sider, Content } = Layout;
@@ -12,8 +12,8 @@ const { Header, Sider, Content } = Layout;
 /** App shell: navy sidebar grouped by task, white header with the page name, light canvas. */
 export function AppLayout() {
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
-  const { user, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const { user, signOut, can } = useAuth();
   const { message } = App.useApp();
   const screens = Grid.useBreakpoint();
   const compact = !screens.lg;
@@ -21,6 +21,7 @@ export function AppLayout() {
   const { alerts } = useStore();
   const active = activeNavPath(pathname);
   const OTHER_PAGES: Record<string, string> = { "/profile": "Your profile", "/developers": "Developers & API", "/assistant": "Ask Kilogy" };
+  const visible = NAV_ITEMS.filter((n) => can(n.module));
   const pageName = [...NAV_ITEMS, SETTINGS_ITEM].find((n) => n.path === active)?.label
     ?? Object.entries(OTHER_PAGES).find(([p]) => pathname.startsWith(p))?.[1] ?? "";
 
@@ -39,11 +40,11 @@ export function AppLayout() {
       <Link to="/" className="kside-logo" aria-label="Kilogy home page"><KilogyLogo onDark height={34} /></Link>
       <Menu
         {...menuProps}
-        items={NAV_GROUPS.map((g) => ({
+        items={NAV_GROUPS.filter((g) => visible.some((n) => n.group === g)).map((g) => ({
           type: "group" as const,
           key: g,
           label: g,
-          children: NAV_ITEMS.filter((n) => n.group === g).map((n) => ({
+          children: visible.filter((n) => n.group === g).map((n) => ({
             key: n.path,
             icon: n.icon,
             label: n.comingSoon ? <>{n.label}<span className="kside-soon">Soon</span></> : n.label,
@@ -51,11 +52,13 @@ export function AppLayout() {
         }))}
       />
       <div className="kside-foot">
-        <button type="button" className="kside-ask" onClick={() => navigate("/assistant")}>
-          <MessageOutlined />
-          <span><b>Ask Kilogy</b><small>Rates, routes and shipment questions</small></span>
-        </button>
-        <Menu {...menuProps} items={[{ key: SETTINGS_ITEM.path, icon: SETTINGS_ITEM.icon, label: SETTINGS_ITEM.label }]} />
+        {can("assistant") && (
+          <button type="button" className="kside-ask" onClick={() => navigate("/assistant")}>
+            <MessageOutlined />
+            <span><b>Ask Kilogy</b><small>Questions about shipments, carriers and the platform</small></span>
+          </button>
+        )}
+        {can("settings") && <Menu {...menuProps} items={[{ key: SETTINGS_ITEM.path, icon: SETTINGS_ITEM.icon, label: SETTINGS_ITEM.label }]} />}
       </div>
     </>
   );
@@ -88,35 +91,31 @@ export function AppLayout() {
             <Badge count={alerts.length} size="small" offset={[-4, 4]}>
               <Button type="text" shape="circle" icon={<BellOutlined />} aria-label={`Notifications (${alerts.length})`} onClick={() => navigate("/tracking")} />
             </Badge>
-            <Button type="text" shape="circle" icon={<QuestionCircleOutlined />} aria-label="Help" onClick={() => navigate("/developers")} />
+            {can("assistant") && <Button type="text" shape="circle" icon={<QuestionCircleOutlined />} aria-label="Help: Ask Kilogy" onClick={() => navigate("/assistant")} />}
             {user ? (
               <Dropdown
                 trigger={["click"]}
                 menu={{
                   items: [
-                    { key: "info", type: "group", label: user.email },
+                    { key: "info", type: "group", label: `${user.name} · ${user.email}` },
                     { key: "/profile", label: "Your profile" },
-                    { key: "/settings", label: "Settings" },
-                    { key: "/developers", label: "Developers & API" },
+                    ...(can("settings") ? [{ key: "/settings", label: "Settings" }] : []),
+                    ...(can("developers") ? [{ key: "/developers", label: "Developers & API" }] : []),
                     { type: "divider" },
                     { key: "signout", label: "Sign out", danger: true },
                   ],
                   onClick: ({ key }) => {
-                    if (key === "signout") { signOut(); message.info("Signed out"); navigate("/"); }
+                    if (key === "signout") { signOut(); message.info("Signed out"); navigate("/login"); }
                     else navigate(key);
                   },
                 }}
               >
-                <button type="button" className="khead-user" aria-label={`Account menu for ${user.name}`}>
-                  <Avatar size={34} style={{ background: user.role === "admin" ? "#0b1f4d" : "#0d9488", fontWeight: 600, fontSize: 13 }}>{initials(user.name)}</Avatar>
-                  {!compact && <span><b>{user.name.split(" ")[0]}</b><small>{ROLE_LABEL[user.role]}</small></span>}
+                <button type="button" className="khead-user" aria-label={`Account menu for ${user.username}`}>
+                  <Avatar size={34} style={{ background: user.role === "agent" ? "#0f766e" : "#0b1f4d", fontWeight: 600, fontSize: 13 }}>{initials(user.name)}</Avatar>
+                  {!compact && <span><b>{user.username}</b><small>{user.roleLabel}</small></span>}
                 </button>
               </Dropdown>
-            ) : (
-              <Button className="khead-signin" aria-label="Staff sign in" icon={<LoginOutlined />} onClick={() => navigate(`/login?next=${encodeURIComponent(pathname + search)}`)}>
-                {compact ? "" : "Staff sign in"}
-              </Button>
-            )}
+            ) : null}
           </div>
         </Header>
 

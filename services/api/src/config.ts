@@ -12,6 +12,11 @@ export const config = {
   devApiKey: process.env.DEV_API_KEY ?? "kg_test_dev_key_123",
   quoteCacheTtlSeconds: Number(process.env.QUOTE_CACHE_TTL_SECONDS ?? 900),
   quoteValiditySeconds: 60 * 60 * 24,
+  /** Staff accounts, permissions and the company profile are saved here (git-ignored). */
+  accountsFile: process.env.ACCOUNTS_FILE ?? path.resolve(__dirname, "../data/accounts.json"),
+  /** Ask Kilogy uses Claude when a key is set; otherwise it gives built-in answers. */
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
+  anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-5",
   /** Browser origins allowed to call the API (comma-separated in CORS_ORIGINS). */
   corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173").split(",").map((s) => s.trim()).filter(Boolean),
 };

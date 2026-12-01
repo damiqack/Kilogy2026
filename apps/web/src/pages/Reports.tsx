@@ -1,14 +1,14 @@
 import { ArrowDownOutlined, ArrowUpOutlined, DownloadOutlined, DownOutlined, FileExcelOutlined, FilePdfOutlined, FileTextOutlined, FileWordOutlined, HistoryOutlined } from "@ant-design/icons";
 import { App, Button, Card, Checkbox, DatePicker, Dropdown, Empty, Segmented, Select, Space, Table, Tooltip } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import logo from "../assets/brand/kilogy-logo.png";
 import { PageHeader } from "../components/PageHeader";
 import { modeLabel } from "../components/RouteText";
 import { COUNTRIES } from "../config/reference";
-import { useAuth } from "../data/auth";
+import { useAuth, type SignInRecord } from "../data/auth";
 import { useStore } from "../data/store";
-import { buildReport, formatCell, periodFor, type ReportData } from "../lib/reports/build";
+import { buildReport, formatCell, periodFor, type ReportData, type ReportStaff } from "../lib/reports/build";
 import { exportReport, FORMATS, type ExportFormat } from "../lib/reports/export";
 import { ALL_CATEGORIES, CATEGORY_LABEL, type PeriodType, type ReportCategory, type ReportParams } from "../lib/reports/types";
 import { useUrlFilters } from "../lib/useUrlFilters";
@@ -34,7 +34,13 @@ function readJson<T>(key: string, fallback: T): T {
 export function ReportsPage() {
   const { message } = App.useApp();
   const store = useStore();
-  const { user, team, allHistory } = useAuth();
+  const { user, call } = useAuth();
+  const [directory, setDirectory] = useState<(ReportStaff & { signIns: SignInRecord[] })[]>([]);
+  useEffect(() => {
+    call<{ staff: (ReportStaff & { signIns: SignInRecord[] })[] }>("/v1/staff/directory").then((r) => setDirectory(r.staff)).catch(() => setDirectory([]));
+  }, [call]);
+  const team = directory;
+  const allHistory = useMemo(() => Object.fromEntries(directory.map((d) => [d.id, d.signIns])), [directory]);
   const f = useUrlFilters(KEYS);
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>(() => readJson(HISTORY_KEY, []));

@@ -16,6 +16,7 @@
 .si-demo code { font-size: 12.5px; background: #e2e8f0; padding: 1px 5px; border-radius: 4px; }
 .si-demo-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .si-footer-link { margin: 20px 0 0; font-size: 14px; color: var(--k-muted); }
+.si-footer-link a { text-decoration: underline; }
 @media (max-width: 900px) {
   .si { grid-template-columns: minmax(0, 1fr); }
   .si-art { min-height: 200px; padding: 24px 20px; }

@@ -1,4 +1,5 @@
 import { CARRIERS } from "../data/carriers";
+import { useLang } from "./Lang";
 
 /**
  * Carrier logo row for the homepage.
@@ -15,16 +16,17 @@ const COLORS: Record<string, string> = {
 };
 
 export function CarrierLogos() {
+  const { t } = useLang();
   return (
     <ul className="klogos">
       {CARRIERS.map((c) => {
         const src = logoFor(c.id);
         return (
-          <li key={c.id} title={`${c.name}: ${c.status === "planned" ? "planned integration" : "integration in testing"}`}>
+          <li key={c.id} title={`${c.name}: ${c.status === "planned" ? t("planned integration", "intégration prévue") : t("integration in testing", "intégration en test")}`}>
             {src ? <img src={src} alt={c.name} /> : (
               <span className="klogos-word" style={{ color: COLORS[c.id] ?? "#0b1f4d" }}>{c.name.replace(/ \(.*\)$/, "")}</span>
             )}
-            {c.status === "planned" && <span className="klogos-soon">Planned</span>}
+            {c.status === "planned" && <span className="klogos-soon">{t("Planned", "Prévu")}</span>}
           </li>
         );
       })}

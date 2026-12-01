@@ -41,4 +41,4 @@
   .krep-head { flex-direction: column; gap: 10px; }
   .krep-row > *, .krep-row .ant-select, .krep-row .ant-picker { width: 100%; min-width: 0; }
 }
-.krep-builder .ant-select-placeholder { color: #556377 !important; }
+.krep-builder .ant-select-placeholder { color: #1f2937 !important; }
