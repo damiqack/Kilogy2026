@@ -7,8 +7,8 @@ import { useLang } from "./Lang";
  * Official logo files go in src/assets/carriers/, named by carrier id (dhl.svg, fedex.svg, ups.svg,
  * ethiopian.svg, canadapost.svg, maersk.svg, gig.svg; .png or .webp also work). Use each carrier's
  * own brand or media-kit files. Until a file is added, that carrier shows as a text wordmark.
- * DHL, FedEx, UPS and Ethiopian come from Simple Icons (simpleicons.org), coloured in each brand's colour;
- * Canada Post, Maersk and GIG are PNGs supplied by the team.
+ * DHL and Ethiopian come from Simple Icons (simpleicons.org), coloured in each brand's colour;
+ * FedEx, UPS, Canada Post, Maersk and GIG are PNGs supplied by the team.
  */
 const FILES = import.meta.glob("../assets/carriers/*.{svg,png,webp}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const logoFor = (id: string) => Object.entries(FILES).find(([path]) => path.split("/").pop()?.split(".")[0] === id)?.[1];
