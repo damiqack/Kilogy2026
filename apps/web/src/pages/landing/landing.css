@@ -95,7 +95,9 @@
 .lp-logos-head span { font-size: 13px; color: #111827; }
 .klogos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: #e5eaf2; border: 1px solid #e5eaf2; border-radius: 12px; overflow: hidden; }
 .klogos li { position: relative; display: grid; place-items: center; min-height: 84px; padding: 12px; background: #fff; text-align: center; }
-.klogos img { max-width: 100%; max-height: 38px; object-fit: contain; }
+.klogos img { height: 34px; width: auto; max-width: 100%; object-fit: contain; }
+.klogos-mark { display: grid; justify-items: center; gap: 6px; }
+.klogos-cap { font-size: 12.5px; font-weight: 600; color: #111827; }
 .klogos-word { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .klogos-soon { position: absolute; top: 6px; right: 8px; font-size: 10.5px; font-weight: 600; color: #111827; }
 

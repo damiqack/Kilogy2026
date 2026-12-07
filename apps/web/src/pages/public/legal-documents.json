@@ -5,11 +5,11 @@
   "meta": [
    {
     "label": "Effective date",
-    "value": "[Publication date]"
+    "value": "December 7, 2026"
    },
    {
     "label": "Last updated",
-    "value": "[Last updated date]"
+    "value": "December 7, 2026"
    }
   ],
   "blocks": [
@@ -43,8 +43,8 @@
     "type": "p",
     "lines": [
      "Legal entity: Kimuntu Power Inc.",
-     "Business address: [Registered business address]",
-     "Privacy contact: contact@kimuntu.co",
+     "Business address: 1520 Beaverpond Dr., Unit B, Ottawa, ON K1B 3R9, Canada",
+     "KILOGY privacy contact: contact@kilogy.co",
      "Website: https://www.kilogy.co"
     ]
    },
@@ -372,7 +372,7 @@
    {
     "type": "p",
     "lines": [
-     "To exercise your rights, contact contact@kimuntu.co. We may need to verify your identity and assess applicable legal exceptions before responding."
+     "To exercise your rights, contact contact@kilogy.co. We may need to verify your identity and assess applicable legal exceptions before responding."
     ]
    },
    {
@@ -418,9 +418,9 @@
    {
     "type": "p",
     "lines": [
-     "Privacy Officer: [Name or title]",
-     "Email: contact@kimuntu.co",
-     "Mailing address: [Business address]"
+     "Privacy Officer: Privacy Officer, KILOGY",
+     "Email: contact@kilogy.co",
+     "Mailing address: 1520 Beaverpond Dr., Unit B, Ottawa, ON K1B 3R9, Canada"
     ]
    }
   ]
@@ -431,11 +431,11 @@
   "meta": [
    {
     "label": "Effective date",
-    "value": "[Publication date]"
+    "value": "December 7, 2026"
    },
    {
     "label": "Last updated",
-    "value": "[Last updated date]"
+    "value": "December 7, 2026"
    }
   ],
   "blocks": [
@@ -937,7 +937,7 @@
    {
     "type": "p",
     "lines": [
-     "These terms are governed by the laws of [confirmed province or territory and country], subject to applicable conflict-of-law rules and mandatory consumer protections."
+     "These terms are governed by the laws of the Province of Ontario and the federal laws of Canada applicable there, subject to applicable conflict-of-law rules and mandatory consumer protections."
     ]
    },
    {
@@ -945,10 +945,6 @@
     "lines": [
      "Disputes will be addressed through good-faith discussions where appropriate. Nothing in these terms removes rights to seek relief from a competent court or regulator where the law permits."
     ]
-   },
-   {
-    "type": "note",
-    "text": "The governing jurisdiction must be confirmed before publication."
    },
    {
     "type": "h",
@@ -968,8 +964,8 @@
     "type": "p",
     "lines": [
      "Legal entity: Kimuntu Power Inc.",
-     "Email: contact@kimuntu.co",
-     "Address: [Registered business address]"
+     "Email: contact@kilogy.co",
+     "Address: 1520 Beaverpond Dr., Unit B, Ottawa, ON K1B 3R9, Canada"
     ]
    }
   ]
@@ -980,7 +976,7 @@
   "meta": [
    {
     "label": "Effective date",
-    "value": "[Publication date]"
+    "value": "December 7, 2026"
    }
   ],
   "blocks": [
@@ -1056,7 +1052,7 @@
    {
     "type": "p",
     "lines": [
-     "Questions: contact@kimuntu.co."
+     "Questions: contact@kilogy.co."
     ]
    }
   ]
@@ -1117,7 +1113,7 @@
    {
     "type": "p",
     "lines": [
-     "Suspected vulnerabilities, unauthorized access or security incidents should be reported promptly to contact@kimuntu.co."
+     "Suspected vulnerabilities, unauthorized access or security incidents should be reported promptly to contact@kilogy.co."
     ]
    },
    {

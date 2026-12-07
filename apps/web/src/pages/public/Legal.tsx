@@ -72,7 +72,7 @@ export function LegalPage() {
         <div className="pub-draft" role="note">
           <WarningOutlined />
           <span>
-            <b>{t("Draft for review.", "Version préliminaire.")}</b> {t("These documents are not yet in effect. Highlighted items such as", "Ces documents ne sont pas encore en vigueur. Les éléments surlignés comme")} <mark className="kph">[Business address]</mark> {t("must be confirmed by Kimuntu Power Inc., and every document needs legal review for Canada and the other markets served before publication.", "doivent être confirmés par Kimuntu Power Inc., et chaque document doit faire l'objet d'une révision juridique pour le Canada et les autres marchés desservis avant sa publication.")}
+            <b>{t("Draft for review.", "Version préliminaire.")}</b> {t("These documents need legal review for Canada and the other markets served before they take effect.", "Ces documents doivent faire l'objet d'une révision juridique pour le Canada et les autres marchés desservis avant leur entrée en vigueur.")}
             {lang === "fr" && " Les documents juridiques ci-dessous sont présentés en anglais; une version française officielle suivra."}
             {" "}{t("Questions?", "Des questions?")} <Link to="/contact?topic=privacy">{t("Contact us", "Nous joindre")}</Link>.
           </span>

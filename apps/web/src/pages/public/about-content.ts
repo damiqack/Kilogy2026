@@ -83,9 +83,9 @@ export const COMMITMENT = "We aim to make logistics operations easier to underst
 /** Contact details (emails confirmed at the 11/9 meeting). */
 export const CONTACT = {
   businessEmail: "contact@kilogy.co",
-  companyEmail: "contact@kimuntu.co",
-  privacyEmail: "contact@kimuntu.co",
-  securityEmail: "contact@kimuntu.co",
+  companyEmail: "contact@kimuntupower.com",
+  privacyEmail: "contact@kimuntupower.com",
+  securityEmail: "contact@kimuntupower.com",
   website: "https://www.kilogy.co",
 };
 

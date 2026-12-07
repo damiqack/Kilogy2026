@@ -21,7 +21,7 @@ export const FOOTER_BYLINE = "Kilogy empowered by Kimuntu Power Inc.";
 export const FOOTER_LANES = "Montreal · Toronto · Vancouver → Lagos · Accra · Kinshasa · Nairobi";
 
 /** Contact emails from the 11/9 meeting. */
-export const EMAILS = { kilogy: "contact@kilogy.co", kimuntu: "contact@kimuntu.co" };
+export const EMAILS = { kilogy: "contact@kilogy.co", kimuntu: "contact@kimuntupower.com" };
 
 const ORIGINS_T: { value: string; label: T }[] = [
   { value: "CA:Montreal", label: { en: "Montreal, Canada", fr: "Montréal, Canada" } },
