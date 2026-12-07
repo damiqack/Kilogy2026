@@ -2,9 +2,11 @@
  * Quote requests sent from the public "Get a quote" page (/quote).
  * Options follow the "Get a Quote" form in Kilogy's website content document (page 8).
  *
- * PROTOTYPE ONLY: requests are kept in this browser (localStorage "kilogy.inquiries", shared with
- * the Contact page) so admins can see them on the Quotes page. The API will store them later.
+ * Submissions go to the API (POST /v1/inquiries), which stores them for the team. If the API
+ * can't be reached, the request is kept in this browser (localStorage "kilogy.inquiries",
+ * shared with the Contact page) so the visitor still gets a reference number.
  */
+import { apiRequest } from "./http";
 
 export const ROLES = ["Importer", "Exporter", "Manufacturer", "Retailer or e-commerce business", "Freight forwarder or logistics provider", "Individual customer", "Other"];
 export const SHIPMENT_TYPES = ["Commercial cargo", "E-commerce shipment", "Personal shipment", "Industrial cargo", "Agricultural products", "Other"];
@@ -90,6 +92,22 @@ export function saveInquiry(item: Record<string, unknown>) {
 }
 
 export const readQuoteRequests = () => readInquiries().filter((i) => i.topic === "quote") as unknown as QuoteRequest[];
+
+/**
+ * Sends an inquiry (quote request or contact message) to the API, which stores it and assigns
+ * the reference number. If the API is unreachable, the inquiry is kept in this browser instead
+ * so the visitor still gets a confirmation — those only appear to admins using the same browser.
+ */
+export async function submitInquiry(fields: Record<string, unknown>): Promise<{ ref: string; at: string; stored: "api" | "browser" }> {
+  try {
+    const r = await apiRequest<{ ref: string; at: string }>("/v1/inquiries", { body: fields });
+    return { ...r, stored: "api" };
+  } catch {
+    const local = { ...fields, ref: newReference(fields.topic === "quote" ? "Q" : "C"), at: new Date().toISOString() };
+    saveInquiry(local);
+    return { ref: local.ref as string, at: local.at as string, stored: "browser" };
+  }
+}
 
 /** French labels for the options above. Saved values stay in English so admins see one language. */
 const FR: Record<string, string> = {

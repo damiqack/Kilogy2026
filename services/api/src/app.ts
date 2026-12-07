@@ -5,6 +5,9 @@ import { AccountsDb } from "./accounts/db";
 import { createHub, createHubRouter, type IntegrationHub } from "./hub";
 import { accountsRouter } from "./routes/accounts";
 import { askRouter } from "./routes/ask";
+import { inquiriesRouter, InquiriesStore } from "./routes/inquiries";
+import { quoteAssistantRouter } from "./routes/quoteAssistant";
+import { rateLimit } from "./lib/rateLimit";
 import { ApiError } from "./lib/errors";
 import { Collection } from "./lib/store";
 import { quotesRouter } from "./routes/quotes";
@@ -21,6 +24,10 @@ export interface AppDeps {
   /** Staff accounts; defaults to the saved file (in-memory under tests). */
   accounts?: AccountsDb;
   anthropicApiKey?: string;
+  /** OpenAI key for Ask Kilogy AI (the public quote helper); scripted questions without it. */
+  openaiApiKey?: string;
+  /** Website inquiries; defaults to the saved file (in-memory under tests). */
+  inquiries?: InquiriesStore;
   fetch?: typeof fetch;
 }
 
@@ -30,8 +37,11 @@ export interface AppDeps {
  */
 export function createApp(deps: AppDeps = {}) {
   const app = express();
+  // Behind a load balancer or CDN, trust the first proxy hop so req.ip (rate limiting) sees the client, not the proxy.
+  app.set("trust proxy", 1);
   const quotes = deps.quotes ?? new Collection<Quote>();
   const accounts = deps.accounts ?? new AccountsDb(process.env.VITEST ? undefined : config.accountsFile);
+  const inquiries = deps.inquiries ?? new InquiriesStore(process.env.VITEST ? undefined : config.inquiriesFile);
 
   // Let the web app (Vite dev server and preview) call the API from the browser.
   app.use((req, res, next) => {
@@ -63,6 +73,11 @@ export function createApp(deps: AppDeps = {}) {
 
   app.use("/v1", accountsRouter(accounts, config.jwtSecret));
   app.use("/v1", askRouter({ db: accounts, secret: config.jwtSecret, apiKey: deps.anthropicApiKey ?? config.anthropicApiKey, model: config.anthropicModel, fetch: deps.fetch }));
+  // Ask Kilogy AI: the quote helper on the public "Get a quote" page (no sign-in needed).
+  app.use("/v1/quote-assistant", rateLimit({ windowMs: 5 * 60_000, max: 40 }));
+  app.use("/v1", quoteAssistantRouter({ apiKey: deps.openaiApiKey ?? config.openaiApiKey, model: config.openaiModel, fetch: deps.fetch }));
+  // Quote requests and contact messages from the public website.
+  app.use("/v1", inquiriesRouter({ store: inquiries, db: accounts, secret: config.jwtSecret }));
   app.use("/v1/quotes", quotesRouter({ decide: deps.decide ?? liveDecide, quotes }));
   // KILOGY API Integration Hub: rates, bookings, tracking, documents and webhooks across providers.
   app.use("/v1/hub", createHubRouter(deps.hub ?? createHub()));

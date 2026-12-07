@@ -14,9 +14,14 @@ export const config = {
   quoteValiditySeconds: 60 * 60 * 24,
   /** Staff accounts, permissions and the company profile are saved here (git-ignored). */
   accountsFile: process.env.ACCOUNTS_FILE ?? path.resolve(__dirname, "../data/accounts.json"),
+  /** Quote requests and contact messages from the public website are saved here (git-ignored). */
+  inquiriesFile: process.env.INQUIRIES_FILE ?? path.resolve(__dirname, "../data/inquiries.json"),
   /** Ask Kilogy uses Claude when a key is set; otherwise it gives built-in answers. */
   anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-5",
+  /** Ask Kilogy AI (the quote helper on the public site) uses OpenAI when a key is set; otherwise scripted questions. */
+  openaiApiKey: process.env.OPENAI_API_KEY ?? "",
+  openaiModel: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
   /** Browser origins allowed to call the API (comma-separated in CORS_ORIGINS). */
   corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173").split(",").map((s) => s.trim()).filter(Boolean),
 };

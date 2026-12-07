@@ -8,16 +8,37 @@ import { useStore } from "../data/store";
 import type { Quote } from "../data/types";
 import { dateTime, place } from "../lib/format";
 import { cad } from "../lib/money";
-import { readQuoteRequests } from "../lib/quoteRequest";
+import { readQuoteRequests, type QuoteRequest } from "../lib/quoteRequest";
+import { useAuth } from "../data/auth";
 
 export function QuotesPage() {
   const { quotes: localQuotes } = useStore();
+  const { call } = useAuth();
   const navigate = useNavigate();
   const [quotes, setQuotes] = useState<Quote[]>(localQuotes);
   const [loading, setLoading] = useState(true);
   const [params, setParams] = useSearchParams();
   const view = params.get("view") === "requests" ? "requests" : "quotes";
-  const [requests] = useState(readQuoteRequests);
+  const [requests, setRequests] = useState<QuoteRequest[]>(readQuoteRequests);
+
+  // Website quote requests now live on the API; merge in any left over from when this browser
+  // stored them locally (deduped by reference), so nothing sent earlier disappears.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await call<{ data: (QuoteRequest & { topic: string })[] }>("/v1/inquiries");
+        const remote = r.data.filter((i) => i.topic === "quote");
+        const refs = new Set(remote.map((i) => i.ref));
+        if (!cancelled) setRequests([...remote, ...readQuoteRequests().filter((i) => !refs.has(i.ref))].sort((a, b) => b.at.localeCompare(a.at)));
+      } catch {
+        /* API down: the locally saved requests are already shown */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [call]);
 
   // Quotes from the API gateway when it is running, plus any made in this browser; without the
   // API the page quietly shows the local quotes, so the prototype works on its own.

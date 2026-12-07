@@ -35,6 +35,9 @@ Both services are still published on `localhost:4200` and `localhost:4100` for t
 | POST | `/v1/quotes` | Get rates from every carrier, rank them with the AI engine, save and return the quote |
 | GET | `/v1/quotes/:id` | Fetch a saved quote (status becomes `expired` after 24 h) |
 | GET | `/v1/quotes` | List quotes, newest first |
+| POST | `/v1/quote-assistant` | Ask Kilogy AI: one chat turn of the public quote helper; extracts quote-form fields (ChatGPT when `OPENAI_API_KEY` is set, scripted questions otherwise) |
+| POST | `/v1/inquiries` | Store a quote request or contact message from the public website (rate limited; returns the reference number) |
+| GET | `/v1/inquiries` | List website inquiries, newest first (staff session with the quotes permission) |
 | POST | `/v1/auth/login` | Staff sign-in with username or email; returns a JWT (5 failed tries lock the account for 15 min) |
 | GET / PATCH | `/v1/auth/me` | The signed-in user; update your own profile (username can't change) |
 | POST | `/v1/auth/change-password` | Change your password (required after a temporary password) |

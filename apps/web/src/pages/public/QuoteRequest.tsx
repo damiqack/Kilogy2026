@@ -8,10 +8,11 @@ import multimodal from "../../assets/photos/slide-multimodal.webp";
 import { CarrierLogos } from "../../components/CarrierLogos";
 import { KilogyLogo } from "../../components/KilogyLogo";
 import { PublicFooter, PublicHeader, useScrollOnNavigate } from "../../components/PublicChrome";
+import { QuoteAssistant, type AssistantFields } from "../../components/QuoteAssistant";
 import { COUNTRIES } from "../../config/reference";
 import {
-  ACK, ACK_FR, ASSISTANCE, CONTAINERS, CURRENCIES, MARKETING, MARKETING_FR, MODES, newReference, optionsFor, PACKAGE_TYPES, PRIORITIES, ROLES, saveInquiry,
-  SERVICES, SHIPMENT_TYPES, VOLUME_UNITS, WEIGHT_UNITS, YES_NO_UNSURE, type QuoteRequest,
+  ACK, ACK_FR, ASSISTANCE, CONTAINERS, CURRENCIES, MARKETING, MARKETING_FR, MODES, optionsFor, PACKAGE_TYPES, PRIORITIES, ROLES,
+  SERVICES, SHIPMENT_TYPES, submitInquiry, VOLUME_UNITS, WEIGHT_UNITS, YES_NO_UNSURE, type QuoteRequest,
 } from "../../lib/quoteRequest";
 import { countryName, useLang } from "../../components/Lang";
 import { FOOTER_BYLINE, FOOTER_LANES, siteCopy } from "../landing/content";
@@ -36,6 +37,7 @@ export function QuoteRequestPage() {
   const [params] = useSearchParams();
   const [form] = Form.useForm();
   const [sent, setSent] = useState<QuoteRequest | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const { lang, t } = useLang();
   const opts = (xs: string[]) => optionsFor(xs, lang);
   const countryOpts = COUNTRIES.map(([v, label]) => ({ value: v, label: countryName(v, lang, label) })).sort((a, b) => a.label.localeCompare(b.label, lang));
@@ -57,14 +59,50 @@ export function QuoteRequestPage() {
     shipDate: date && dayjs(date).isValid() ? dayjs(date) : undefined,
   };
 
-  function submit(v: Record<string, unknown>) {
+  async function submit(v: Record<string, unknown>) {
     const day = (d: unknown) => (d ? (d as Dayjs).format("YYYY-MM-DD") : undefined);
     const files = ((v.files as UploadFile[] | undefined) ?? []).map((f) => ({ name: f.name, size: f.size ?? 0 }));
     const { ack: _ack, files: _files, ...rest } = v;
-    const request = { ...rest, ref: newReference("Q"), at: new Date().toISOString(), topic: "quote", shipDate: day(v.shipDate), deliverBy: day(v.deliverBy), files } as QuoteRequest;
-    saveInquiry(request as unknown as Record<string, unknown>);
-    setSent(request);
-    window.scrollTo(0, 0);
+    setSubmitting(true);
+    try {
+      const payload = Object.fromEntries(
+        Object.entries({ ...rest, topic: "quote", shipDate: day(v.shipDate), deliverBy: day(v.deliverBy), files }).filter(([, val]) => val !== undefined && val !== null),
+      );
+      const saved = await submitInquiry(payload);
+      setSent({ ...payload, ref: saved.ref, at: saved.at } as unknown as QuoteRequest);
+      window.scrollTo(0, 0);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  /** Puts everything Ask Kilogy AI learned into the form, keeping only values the form accepts. */
+  function applyAssistant(f: AssistantFields) {
+    const v: Record<string, unknown> = {};
+    const put = (key: string, value: unknown) => {
+      if (value !== undefined && value !== null && value !== "") v[key] = value;
+    };
+    put("name", f.name);
+    put("company", f.company);
+    put("email", f.email);
+    put("phone", f.phone);
+    put("originCity", f.originCity);
+    put("destCity", f.destCity);
+    put("commodity", f.commodity);
+    if (f.country && COUNTRY.has(f.country)) v.country = f.country;
+    if (f.originCountry && COUNTRY.has(f.originCountry)) v.originCountry = f.originCountry;
+    if (f.destCountry && COUNTRY.has(f.destCountry)) v.destCountry = f.destCountry;
+    if (typeof f.weight === "number" && f.weight > 0) v.weight = f.weight;
+    if (f.weightUnit && WEIGHT_UNITS.includes(f.weightUnit)) v.weightUnit = f.weightUnit;
+    if (typeof f.packages === "number" && f.packages >= 1) v.packages = Math.round(f.packages);
+    if (f.mode && MODES.includes(f.mode)) v.mode = f.mode;
+    if (f.priority && PRIORITIES.includes(f.priority)) v.priority = f.priority;
+    if (f.dangerous && YES_NO_UNSURE.includes(f.dangerous)) v.dangerous = f.dangerous;
+    if (f.shipDate) {
+      const d = dayjs(f.shipDate);
+      if (d.isValid() && !d.isBefore(dayjs().startOf("day"))) v.shipDate = d;
+    }
+    form.setFieldsValue(v);
   }
 
   const checkFile = (file: File) => {
@@ -196,7 +234,7 @@ export function QuoteRequestPage() {
               <Form.Item name="marketing" valuePropName="checked">
                 <Checkbox>{lang === "fr" ? MARKETING_FR : MARKETING}</Checkbox>
               </Form.Item>
-              <Button type="primary" size="large" htmlType="submit" icon={<FileSearchOutlined />}>{t("Request My Quote", "Demander ma soumission")}</Button>
+              <Button type="primary" size="large" htmlType="submit" loading={submitting} icon={<FileSearchOutlined />}>{t("Request My Quote", "Demander ma soumission")}</Button>
             </Form>
           )}
         </div>
@@ -230,6 +268,7 @@ export function QuoteRequestPage() {
       </section>
 
       </main>
+      {!sent && <QuoteAssistant onFields={applyAssistant} />}
       <PublicFooter />
     </div>
   );

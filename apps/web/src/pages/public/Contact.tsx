@@ -5,7 +5,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { countryName, useLang } from "../../components/Lang";
 import { PublicFooter, PublicHeader, useScrollOnNavigate } from "../../components/PublicChrome";
 import { COUNTRIES } from "../../config/reference";
-import { MARKETING, MARKETING_FR, newReference, optionsFor, ROLES, saveInquiry } from "../../lib/quoteRequest";
+import { MARKETING, MARKETING_FR, optionsFor, ROLES, submitInquiry } from "../../lib/quoteRequest";
 import "../landing/landing.css";
 import { CONTACT } from "./about-content";
 import "./public.css";
@@ -29,11 +29,11 @@ export function ContactPage() {
     { value: "security", label: t("Security report", "Signalement de sécurité") },
   ];
 
-  const submit = (values: Record<string, unknown>) => {
-    const ref = newReference("C");
-    // No backend yet: keep a copy in this browser so the demo can show what was sent.
-    saveInquiry({ ref, at: new Date().toISOString(), ...values });
-    setSent({ ref, topic: String(values.topic) });
+  const submit = async (values: Record<string, unknown>) => {
+    const { ack: _ack, ...rest } = values;
+    // Stored by the API; kept in this browser only if the API can't be reached.
+    const saved = await submitInquiry(Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined && v !== null)));
+    setSent({ ref: saved.ref, topic: String(values.topic) });
     window.scrollTo(0, 0);
   };
 
