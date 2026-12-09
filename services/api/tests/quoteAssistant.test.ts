@@ -52,6 +52,24 @@ describe("POST /v1/quote-assistant (scripted, no API key)", () => {
     expect(res.body.reply).toMatch(/Request My Quote/);
   });
 
+  it("for staff, completes after packages without asking for contact details", async () => {
+    const fields = {
+      originCountry: "CA", originCity: "Montreal", destCountry: "NG", destCity: "Lagos",
+      commodity: "Auto parts", weight: 250, weightUnit: "kg",
+    };
+    const res = await request(app).post("/v1/quote-assistant").send({ message: "4 pallets", fields, audience: "staff" });
+    expect(res.body.complete).toBe(true);
+    expect(res.body.fields.packages).toBe(4);
+    expect(res.body.reply).toMatch(/Generating ranked carrier options/i);
+    expect(res.body.fields.email).toBeUndefined();
+  });
+
+  it("staff greeting skips contact questions", async () => {
+    const res = await request(app).post("/v1/quote-assistant").send({ message: "", audience: "staff" });
+    expect(res.body.reply).toMatch(/live quote/i);
+    expect(res.body.reply).toMatch(/city and country/i);
+  });
+
   it("drops invalid field values sent by the client instead of failing", async () => {
     const res = await request(app)
       .post("/v1/quote-assistant")

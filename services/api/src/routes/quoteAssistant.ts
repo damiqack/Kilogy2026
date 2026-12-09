@@ -64,8 +64,14 @@ const turnBody = z.object({
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) })).max(12).default([]),
   /** Everything collected so far; the browser sends it back each turn so the server stays stateless. */
   fields: z.record(z.string(), z.unknown()).default({}),
+  /**
+   * public = website Get-a-quote form (needs contact details).
+   * staff = Ask Kilogy admin page (builds a live ranked quote; no customer contact fields).
+   */
+  audience: z.enum(["public", "staff"]).default("public"),
 });
 type TurnBody = z.infer<typeof turnBody>;
+type Audience = TurnBody["audience"];
 
 interface Turn {
   reply: string;
@@ -74,15 +80,17 @@ interface Turn {
 }
 
 /** The first required field that is still missing, in the order the scripted flow asks. */
-function missingStep(f: AssistantFields): string | null {
+function missingStep(f: AssistantFields, audience: Audience): string | null {
   if (!f.originCountry || !f.originCity) return "origin";
   if (!f.destCountry || !f.destCity) return "destination";
   if (!f.commodity) return "commodity";
   if (!f.weight) return "weight";
   if (!f.packages) return "packages";
-  if (!f.name) return "name";
-  if (!f.email) return "email";
-  if (!f.phone) return "phone";
+  if (audience === "public") {
+    if (!f.name) return "name";
+    if (!f.email) return "email";
+    if (!f.phone) return "phone";
+  }
   return null;
 }
 
@@ -158,30 +166,36 @@ function parseAnswer(step: string, text: string): AssistantFields | null {
   }
 }
 
-function summary(f: AssistantFields): string {
+function summary(f: AssistantFields, audience: Audience): string {
+  const lane = `${f.commodity}, ${f.weight} ${f.weightUnit ?? "kg"} in ${f.packages} package${f.packages === 1 ? "" : "s"}, ${f.originCity} (${f.originCountry}) → ${f.destCity} (${f.destCountry}).`;
+  if (audience === "staff") {
+    return `That's everything I need: ${lane} Generating ranked carrier options now — you can open the full quote when it's ready.`;
+  }
   return [
-    `That's everything I need: ${f.commodity}, ${f.weight} ${f.weightUnit ?? "kg"} in ${f.packages} package${f.packages === 1 ? "" : "s"},`,
-    `${f.originCity} (${f.originCountry}) → ${f.destCity} (${f.destCountry}).`,
+    `That's everything I need: ${lane}`,
     "I've filled in the form for you — please review it, adjust anything you like, accept the privacy policy and press “Request My Quote”.",
   ].join(" ");
 }
 
 /** The no-key flow: one scripted question per missing required field. */
-export function scriptedTurn(message: string, fields: AssistantFields): Turn {
-  const step = missingStep(fields);
+export function scriptedTurn(message: string, fields: AssistantFields, audience: Audience = "public"): Turn {
+  const step = missingStep(fields, audience);
   if (!message) {
+    const intro = audience === "staff"
+      ? "Hi! I can build a live quote for a customer — answer a few quick questions about the shipment."
+      : "Hi! I can fill in this quote form for you — just answer a few quick questions.";
     return step
-      ? { reply: `Hi! I can fill in this quote form for you — just answer a few quick questions. ${QUESTIONS[step]}`, fields, complete: false }
-      : { reply: summary(fields), fields, complete: true };
+      ? { reply: `${intro} ${QUESTIONS[step]}`, fields, complete: false }
+      : { reply: summary(fields, audience), fields, complete: true };
   }
-  if (!step) return { reply: summary(fields), fields, complete: true };
+  if (!step) return { reply: summary(fields, audience), fields, complete: true };
   const parsed = parseAnswer(step, message);
   if (!parsed) return { reply: `Sorry, I didn't catch that. ${QUESTIONS[step]}`, fields, complete: false };
   const next = { ...fields, ...parsed };
-  const after = missingStep(next);
+  const after = missingStep(next, audience);
   return after
     ? { reply: `Got it. ${QUESTIONS[after]}`, fields: next, complete: false }
-    : { reply: summary(next), fields: next, complete: true };
+    : { reply: summary(next, audience), fields: next, complete: true };
 }
 
 export interface QuoteAssistantDeps {
@@ -191,14 +205,23 @@ export interface QuoteAssistantDeps {
   fetch?: typeof fetch;
 }
 
-function systemPrompt(known: AssistantFields): string {
+function systemPrompt(known: AssistantFields, audience: Audience): string {
+  const required = audience === "staff"
+    ? "originCountry, originCity, destCountry, destCity, commodity, weight, packages"
+    : "originCountry, originCity, destCountry, destCity, commodity, weight, packages, name, email, phone";
+  const role = audience === "staff"
+    ? "You are Ask Kilogy on the staff dashboard. A logistics agent is building a live multi-carrier quote for a customer. Ask simple questions, one per reply. Do not ask for the agent's or customer's name, email or phone — those are not needed to generate options."
+    : "You are Ask Kilogy AI, the quote helper on the public “Get a quote” page of KILOGY, a logistics platform by Kimuntu Power Inc. A customer is struggling with the quote form. Ask simple questions, one per reply, in plain language, and extract their answers into form fields. Reply in the customer's language (English or French).";
+  const finish = audience === "staff"
+    ? 'When every required field is known, set "complete": true, summarize the shipment, and say you are generating ranked carrier options now.'
+    : 'When every required field is known, set "complete": true, summarize, and tell the customer you filled in the form and they should review it and press “Request My Quote”.';
   return [
-    "You are Ask Kilogy AI, the quote helper on the public “Get a quote” page of KILOGY, a logistics platform by Kimuntu Power Inc.",
-    "A customer is struggling with the quote form. Ask simple questions, one per reply, in plain language, and extract their answers into form fields. Reply in the customer's language (English or French). Keep replies to one or two short sentences plus the question. Never invent values and never ask for something already in the known fields.",
-    "Required before finishing: originCountry, originCity, destCountry, destCity, commodity, weight, packages, name, email, phone. Optional, only if the customer volunteers or it fits naturally: company, country (their own), weightUnit, mode, priority, shipDate, dangerous.",
+    role,
+    "Keep replies to one or two short sentences plus the question. Never invent values and never ask for something already in the known fields.",
+    `Required before finishing: ${required}. Optional if volunteered: weightUnit, mode, priority, shipDate, dangerous${audience === "public" ? ", company, country" : ""}.`,
     `Field rules: country fields use ISO alpha-2 codes from: ${COUNTRIES.map(([c, n]) => `${c}=${n}`).join(", ")}. weightUnit is one of ${JSON.stringify(WEIGHT_UNITS)} (default kg). mode is one of ${JSON.stringify(MODES)}. priority is one of ${JSON.stringify(PRIORITIES)}. shipDate is YYYY-MM-DD (today is ${new Date().toISOString().slice(0, 10)}). dangerous is "Yes", "No" or "Not sure". weight is a number; packages is an integer.`,
     `Known fields so far (JSON): ${JSON.stringify(known)}`,
-    'When every required field is known, set "complete": true, summarize, and tell the customer you filled in the form and they should review it and press “Request My Quote”.',
+    finish,
     'Respond ONLY with a JSON object: {"reply": string, "fields": object containing only newly learned fields, "complete": boolean}.',
   ].join("\n\n");
 }
@@ -214,7 +237,7 @@ async function openaiTurn(deps: QuoteAssistantDeps, body: TurnBody, known: Assis
       max_tokens: 500,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: systemPrompt(known) },
+        { role: "system", content: systemPrompt(known, body.audience) },
         ...body.history,
         { role: "user", content: body.message || "Hello" },
       ],
@@ -227,31 +250,31 @@ async function openaiTurn(deps: QuoteAssistantDeps, body: TurnBody, known: Assis
   return {
     reply: (parsed.reply ?? "").trim() || "Could you tell me a bit more about your shipment?",
     fields: merged,
-    complete: Boolean(parsed.complete) && !missingStep(merged),
+    complete: Boolean(parsed.complete) && !missingStep(merged, body.audience),
   };
 }
 
 /** Fills the gaps the customer never states explicitly. */
-function finalize<T extends Turn>(turn: T): T {
+function finalize<T extends Turn>(turn: T, audience: Audience): T {
   if (turn.fields.weight && !turn.fields.weightUnit) turn.fields.weightUnit = "kg";
-  if (turn.complete && !turn.fields.country) turn.fields.country = turn.fields.originCountry;
+  if (audience === "public" && turn.complete && !turn.fields.country) turn.fields.country = turn.fields.originCountry;
   return turn;
 }
 
-/** POST /v1/quote-assistant: one chat turn of Ask Kilogy AI on the public quote page. */
+/** POST /v1/quote-assistant: one chat turn of Ask Kilogy AI (public form or staff Build-a-quote). */
 export function quoteAssistantRouter(deps: QuoteAssistantDeps) {
   const r = Router();
   r.post("/quote-assistant", async (req, res) => {
     const body = turnBody.parse(req.body);
     const known = cleanFields(body.fields);
     if (!deps.apiKey) {
-      res.json(finalize({ ...scriptedTurn(body.message, known), source: "built-in" }));
+      res.json(finalize({ ...scriptedTurn(body.message, known, body.audience), source: "built-in" }, body.audience));
       return;
     }
     try {
-      res.json(finalize({ ...(await openaiTurn(deps, body, known)), source: "openai" }));
+      res.json(finalize({ ...(await openaiTurn(deps, body, known)), source: "openai" }, body.audience));
     } catch {
-      res.json(finalize({ ...scriptedTurn(body.message, known), source: "built-in", note: "The AI service didn't answer, so I'm using the built-in questions." }));
+      res.json(finalize({ ...scriptedTurn(body.message, known, body.audience), source: "built-in", note: "The AI service didn't answer, so I'm using the built-in questions." }, body.audience));
     }
   });
   return r;

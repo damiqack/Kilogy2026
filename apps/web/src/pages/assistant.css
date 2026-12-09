@@ -1,5 +1,7 @@
 /* Ask Kilogy (Assistant.tsx). Classes start with kask-. */
+.kask-modes { margin-bottom: 12px; }
 .kask .ant-card-body { padding: 0; display: flex; flex-direction: column; min-height: 560px; }
+.kask-quote-done { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 8px 40px; }
 .kask-log { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 16px; max-height: 62vh; overflow-y: auto; }
 .kask-empty { margin: auto; text-align: center; max-width: 560px; }
 .kask-empty > .anticon { font-size: 36px; color: #1d4ed8; }

@@ -31,11 +31,14 @@ import { ContactPage } from "../pages/public/Contact";
 import { LegalPage } from "../pages/public/Legal";
 import { QuoteRequestPage } from "../pages/public/QuoteRequest";
 
+/** True when this Vite process was started with `npm run dev:admin` (port 5174). */
+const adminSurface = import.meta.env.VITE_SURFACE === "admin" || (typeof window !== "undefined" && window.location.port === "5174");
+
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Public site for customers (no app shell). It links to /quote, never into the admin app. */}
-      <Route index element={<LandingPage />} />
+      {/* Public site for customers (no app shell). On the admin port, / opens at staff sign-in. */}
+      <Route index element={adminSurface ? <Navigate to="/login" replace /> : <LandingPage />} />
       <Route path="quote" element={<QuoteRequestPage />} />
       <Route path="compare" element={<CompareCarriersPage />} />
       <Route path="about" element={<AboutPage />} />
