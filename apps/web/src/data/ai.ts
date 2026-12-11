@@ -2,9 +2,14 @@ import { apiHealthy, createQuote } from "./api";
 import { approxDistanceKm, chargeableKg, EMISSION_FACTORS, mockCarrierRates, type CarrierRate } from "./carriers";
 import type { Quote, QuoteRequest, RankedOption } from "./types";
 
-export const AI_ENGINE_URL: string = import.meta.env.VITE_AI_ENGINE_URL ?? "http://localhost:4200";
+/**
+ * Direct AI engine address, used only as a fallback during development. Production builds leave it
+ * empty so the browser never calls the engine; quotes go through the API (POST /v1/quotes) instead.
+ */
+export const AI_ENGINE_URL: string = import.meta.env.VITE_AI_ENGINE_URL ?? (import.meta.env.DEV ? "http://localhost:4200" : "");
 
 export async function aiEngineHealthy(timeoutMs = 1200): Promise<boolean> {
+  if (!AI_ENGINE_URL) return false;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);

@@ -1,0 +1,16 @@
+[Unit]
+Description=KILOGY API (Node, port 4100)
+After=network.target kilogy-ai.service
+Wants=kilogy-ai.service
+
+[Service]
+User=kilogy
+WorkingDirectory=/opt/kilogy/services/api
+Environment=NODE_ENV=production
+Environment=API_HOST=127.0.0.1
+ExecStart=/usr/bin/node dist/server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

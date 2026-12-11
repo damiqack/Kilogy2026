@@ -22,6 +22,11 @@ export const config = {
   /** Ask Kilogy AI (the quote helper on the public site) uses OpenAI when a key is set; otherwise scripted questions. */
   openaiApiKey: process.env.OPENAI_API_KEY ?? "",
   openaiModel: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
+  /**
+   * On a live server the quote and Integration Hub routes need a signed-in staff member.
+   * On by default when NODE_ENV=production; set PROTECT_STAFF_ROUTES=false to turn off.
+   */
+  protectStaffRoutes: (process.env.PROTECT_STAFF_ROUTES ?? (process.env.NODE_ENV === "production" ? "true" : "false")) === "true",
   /** Browser origins allowed to call the API (comma-separated in CORS_ORIGINS). */
   corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173").split(",").map((s) => s.trim()).filter(Boolean),
 };

@@ -15,6 +15,8 @@ if (process.env.NODE_ENV === "production") {
 
 const app = createApp();
 
-app.listen(config.port, () => {
+// On the server, API_HOST=127.0.0.1 keeps the API reachable only through Nginx.
+const host = process.env.API_HOST || "0.0.0.0";
+app.listen(config.port, host, () => {
   console.log(`Kilogy API listening on http://localhost:${config.port} (AI engine: ${config.aiEngineUrl})`);
 });

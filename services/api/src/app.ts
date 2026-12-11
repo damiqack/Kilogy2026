@@ -1,9 +1,10 @@
-import express, { type NextFunction, type Request, type Response } from "express";
+import express, { type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import { ZodError } from "zod";
 import { config } from "./config";
 import { AccountsDb } from "./accounts/db";
 import { createHub, createHubRouter, type IntegrationHub } from "./hub";
 import { accountsRouter } from "./routes/accounts";
+import { authenticate, requirePermission } from "./accounts/auth";
 import { askRouter } from "./routes/ask";
 import { inquiriesRouter, InquiriesStore } from "./routes/inquiries";
 import { quoteAssistantRouter } from "./routes/quoteAssistant";
@@ -28,6 +29,8 @@ export interface AppDeps {
   openaiApiKey?: string;
   /** Website inquiries; defaults to the saved file (in-memory under tests). */
   inquiries?: InquiriesStore;
+  /** Require a staff session for /v1/quotes and /v1/hub; defaults to config.protectStaffRoutes. */
+  protectStaffRoutes?: boolean;
   fetch?: typeof fetch;
 }
 
@@ -78,9 +81,17 @@ export function createApp(deps: AppDeps = {}) {
   app.use("/v1", quoteAssistantRouter({ apiKey: deps.openaiApiKey ?? config.openaiApiKey, model: config.openaiModel, fetch: deps.fetch }));
   // Quote requests and contact messages from the public website.
   app.use("/v1", inquiriesRouter({ store: inquiries, db: accounts, secret: config.jwtSecret }));
-  app.use("/v1/quotes", quotesRouter({ decide: deps.decide ?? liveDecide, quotes }));
+  // On a live server, quotes and the hub are for signed-in staff only (see config.protectStaffRoutes).
+  const protect = deps.protectStaffRoutes ?? config.protectStaffRoutes;
+  const staffOnly = (module: "quotes" | "integrations"): RequestHandler[] => {
+    if (!protect) return [];
+    const checks = [authenticate(accounts, config.jwtSecret), requirePermission(accounts, module)];
+    // Carrier webhooks are called by the providers themselves, not by signed-in staff.
+    return checks.map((h): RequestHandler => (req, res, next) => (req.path.startsWith("/webhooks/") ? next() : h(req, res, next)));
+  };
+  app.use("/v1/quotes", ...staffOnly("quotes"), quotesRouter({ decide: deps.decide ?? liveDecide, quotes }));
   // KILOGY API Integration Hub: rates, bookings, tracking, documents and webhooks across providers.
-  app.use("/v1/hub", createHubRouter(deps.hub ?? createHub()));
+  app.use("/v1/hub", ...staffOnly("integrations"), createHubRouter(deps.hub ?? createHub()));
 
   app.use((req, _res, next) => next(new ApiError(404, "not_found", `No route for ${req.method} ${req.path}`)));
 

@@ -4,7 +4,8 @@
  */
 import type { Preferences, Quote, QuoteRequest, RankedOption } from "./types";
 
-export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:4100";
+/** API address. Production builds default to the same site (Nginx passes /v1 to the API); development uses port 4100. */
+export const API_URL: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:4100" : "");
 
 /** API response shape from POST/GET /v1/quotes */
 interface ApiQuote {
@@ -55,10 +56,20 @@ function prefsForApi(p: Preferences) {
   };
 }
 
+/** The signed-in staff member's session token (saved by data/auth.tsx), if any. */
+function sessionToken(): string | null {
+  try {
+    return localStorage.getItem("kilogy.token") ?? sessionStorage.getItem("kilogy.token");
+  } catch {
+    return null;
+  }
+}
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = sessionToken();
   const res = await fetch(`${API_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     ...init,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init?.headers ?? {}) },
   });
   if (!res.ok) {
     let message = res.statusText;
