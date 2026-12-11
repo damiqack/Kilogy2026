@@ -26,8 +26,12 @@ type AskBody = z.infer<typeof askBody>;
 export interface AskDeps {
   db: AccountsDb;
   secret: string;
+  /** Anthropic (Claude) key and model; used when no OpenAI key is set. */
   apiKey?: string;
   model: string;
+  /** OpenAI (ChatGPT) key and model; preferred when set. */
+  openaiApiKey?: string;
+  openaiModel?: string;
   fetch?: typeof fetch;
 }
 
@@ -84,15 +88,20 @@ export function builtInAnswer(question: string, facts: Record<string, unknown>):
   return "I can answer questions about shipments (status, delays, tracking IDs like KLG-…), carriers, quotes, staff and where to find things in Kilogy. AI answers are off because no Anthropic API key is set on the server.";
 }
 
-async function claudeAnswer(deps: AskDeps, body: AskBody, facts: Record<string, unknown>): Promise<string> {
-  const doFetch = deps.fetch ?? fetch;
-  const system = [
+/** Instructions shared by both AI providers. */
+function systemPrompt(facts: Record<string, unknown>): string {
+  return [
     "You are Ask Kilogy, the assistant inside KILOGY, a logistics operating system run by Kimuntu Power Inc.",
     "Answer staff questions using only the platform data below. If the data doesn't contain the answer, say so plainly and point to the page where they can find it.",
     "Be brief and specific: give numbers, tracking IDs and names. Use plain text, no markdown headings. Never invent shipments, prices or people.",
     "The data only includes what this staff member is allowed to see; don't mention data they can't see.",
     `Platform data (JSON):\n${JSON.stringify(facts)}`,
   ].join("\n\n");
+}
+
+async function claudeAnswer(deps: AskDeps, body: AskBody, facts: Record<string, unknown>): Promise<string> {
+  const doFetch = deps.fetch ?? fetch;
+  const system = systemPrompt(facts);
   const res = await doFetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": deps.apiKey!, "anthropic-version": "2023-06-01" },
@@ -103,18 +112,40 @@ async function claudeAnswer(deps: AskDeps, body: AskBody, facts: Record<string, 
   return out.content?.filter((c) => c.type === "text").map((c) => c.text).join("\n").trim() || "I couldn't produce an answer.";
 }
 
-/** POST /v1/ask: Ask Kilogy answers questions about the platform. */
+async function openaiAnswer(deps: AskDeps, body: AskBody, facts: Record<string, unknown>): Promise<string> {
+  const doFetch = deps.fetch ?? fetch;
+  const res = await doFetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${deps.openaiApiKey}` },
+    body: JSON.stringify({
+      model: deps.openaiModel ?? "gpt-4o-mini",
+      temperature: 0.2,
+      max_tokens: 700,
+      messages: [{ role: "system", content: systemPrompt(facts) }, ...body.history, { role: "user", content: body.question }],
+    }),
+  });
+  if (!res.ok) throw new ApiError(502, "assistant_unavailable", `The AI service returned HTTP ${res.status}.`);
+  const out = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return out.choices?.[0]?.message?.content?.trim() || "I couldn't produce an answer.";
+}
+
+/**
+ * POST /v1/ask: Ask Kilogy answers questions about the platform.
+ * Uses ChatGPT when OPENAI_API_KEY is set, otherwise Claude when ANTHROPIC_API_KEY is set,
+ * otherwise built-in answers. If the AI service fails, it falls back to a built-in answer.
+ */
 export function askRouter(deps: AskDeps) {
   const r = Router();
   r.post("/ask", authenticate(deps.db, deps.secret), requirePermission(deps.db, "assistant"), async (req, res) => {
     const body = askBody.parse(req.body);
     const facts = platformFacts(deps.db, currentUser(res).id, body);
-    if (!deps.apiKey) {
+    if (!deps.openaiApiKey && !deps.apiKey) {
       res.json({ answer: builtInAnswer(body.question, facts), source: "built-in" });
       return;
     }
     try {
-      res.json({ answer: await claudeAnswer(deps, body, facts), source: "claude" });
+      if (deps.openaiApiKey) res.json({ answer: await openaiAnswer(deps, body, facts), source: "openai" });
+      else res.json({ answer: await claudeAnswer(deps, body, facts), source: "claude" });
     } catch {
       res.json({ answer: builtInAnswer(body.question, facts), source: "built-in", note: "The AI service didn't answer, so this is a built-in answer." });
     }

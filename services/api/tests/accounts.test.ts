@@ -127,7 +127,7 @@ describe("Ask Kilogy", () => {
   ] };
 
   it("answers from platform data without an AI key", async () => {
-    const { app } = fresh({ anthropicApiKey: "" });
+    const { app } = fresh({ anthropicApiKey: "", openaiApiKey: "" });
     const t = (await login(app, "agent")).body.token;
     const a = await request(app).post("/v1/ask").set(bearer(t)).send({ question: "Where is KLG-20261101-101?", context });
     expect(a.body.source).toBe("built-in");
@@ -141,7 +141,7 @@ describe("Ask Kilogy", () => {
       sent = { headers: init?.headers as Record<string, string>, body: JSON.parse(String(init?.body)) };
       return new Response(JSON.stringify({ content: [{ type: "text", text: "One shipment is delayed: KLG-20261101-101." }] }), { status: 200 });
     }) as typeof fetch;
-    const { app } = fresh({ anthropicApiKey: "test-key", fetch: fakeFetch });
+    const { app } = fresh({ anthropicApiKey: "test-key", openaiApiKey: "", fetch: fakeFetch });
     const t = (await login(app, "agent")).body.token;
     const a = await request(app).post("/v1/ask").set(bearer(t)).send({ question: "Any delays?", context });
     expect(a.body).toMatchObject({ source: "claude", answer: "One shipment is delayed: KLG-20261101-101." });
@@ -149,6 +149,30 @@ describe("Ask Kilogy", () => {
     expect(sent!.body.system).toContain("KLG-20261101-101");
     expect(sent!.body.system).not.toContain("\"staff\""); // agents don't see the staff list
     expect(sent!.body.messages.at(-1)!.content).toBe("Any delays?");
+  });
+
+  it("uses ChatGPT when an OpenAI key is set, and falls back to built-in answers if it fails", async () => {
+    let sent: { url: string; headers: Record<string, string>; body: { messages: { role: string; content: string }[] } } | null = null;
+    const okFetch = (async (url: string, init?: RequestInit) => {
+      sent = { url: String(url), headers: init?.headers as Record<string, string>, body: JSON.parse(String(init?.body)) };
+      return new Response(JSON.stringify({ choices: [{ message: { content: "KLG-20261101-101 is delayed." } }] }), { status: 200 });
+    }) as typeof fetch;
+    const { app } = fresh({ anthropicApiKey: "claude-key", openaiApiKey: "openai-key", fetch: okFetch });
+    const t = (await login(app, "agent")).body.token;
+    const a = await request(app).post("/v1/ask").set(bearer(t)).send({ question: "Any delays?", context });
+    expect(a.body).toMatchObject({ source: "openai", answer: "KLG-20261101-101 is delayed." });
+    expect(sent!.url).toContain("api.openai.com");
+    expect(sent!.headers.authorization).toBe("Bearer openai-key");
+    expect(sent!.body.messages[0].role).toBe("system");
+    expect(sent!.body.messages[0].content).toContain("KLG-20261101-101");
+    expect(sent!.body.messages.at(-1)!.content).toBe("Any delays?");
+
+    const failFetch = (async () => new Response("{}", { status: 500 })) as typeof fetch;
+    const { app: app2 } = fresh({ openaiApiKey: "openai-key", fetch: failFetch });
+    const t2 = (await login(app2, "agent")).body.token;
+    const b = await request(app2).post("/v1/ask").set(bearer(t2)).send({ question: "Any delays?", context });
+    expect(b.body.source).toBe("built-in");
+    expect(b.body.note).toBeTruthy();
   });
 
   it("needs a signed-in user", async () => {

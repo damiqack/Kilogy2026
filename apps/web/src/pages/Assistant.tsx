@@ -8,7 +8,7 @@ import { useStore } from "../data/store";
 import { place } from "../lib/format";
 import "./assistant.css";
 
-interface Message { role: "user" | "assistant"; content: string; source?: "claude" | "built-in"; note?: string }
+interface Message { role: "user" | "assistant"; content: string; source?: "openai" | "claude" | "built-in"; note?: string }
 
 const SUGGESTIONS = [
   "Which shipments are delayed right now?",
@@ -53,7 +53,7 @@ export function AssistantPage() {
     setMessages((m) => [...m, { role: "user", content: q }]);
     setBusy(true);
     try {
-      const r = await call<{ answer: string; source: "claude" | "built-in"; note?: string }>("/v1/ask", { body: { question: q, history, context: context() } });
+      const r = await call<{ answer: string; source: "openai" | "claude" | "built-in"; note?: string }>("/v1/ask", { body: { question: q, history, context: context() } });
       setMessages((m) => [...m, { role: "assistant", content: r.answer, source: r.source, note: r.note }]);
     } catch (e) {
       setError((e as Error).message);
@@ -85,7 +85,7 @@ export function AssistantPage() {
                 <div className="kask-bubble">{m.content}</div>
                 {m.role === "assistant" && (
                   <div className="kask-meta">
-                    <Tag>{m.source === "claude" ? "AI answer" : "Built-in answer"}</Tag>
+                    <Tag>{m.source === "built-in" ? "Built-in answer" : "AI answer"}</Tag>
                     {m.note && <span>{m.note}</span>}
                   </div>
                 )}

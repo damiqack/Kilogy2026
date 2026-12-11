@@ -72,7 +72,7 @@ export function createApp(deps: AppDeps = {}) {
   });
 
   app.use("/v1", accountsRouter(accounts, config.jwtSecret));
-  app.use("/v1", askRouter({ db: accounts, secret: config.jwtSecret, apiKey: deps.anthropicApiKey ?? config.anthropicApiKey, model: config.anthropicModel, fetch: deps.fetch }));
+  app.use("/v1", askRouter({ db: accounts, secret: config.jwtSecret, apiKey: deps.anthropicApiKey ?? config.anthropicApiKey, model: config.anthropicModel, openaiApiKey: deps.openaiApiKey ?? config.openaiApiKey, openaiModel: config.openaiModel, fetch: deps.fetch }));
   // Ask Kilogy AI: the quote helper on the public "Get a quote" page (no sign-in needed).
   app.use("/v1/quote-assistant", rateLimit({ windowMs: 5 * 60_000, max: 40 }));
   app.use("/v1", quoteAssistantRouter({ apiKey: deps.openaiApiKey ?? config.openaiApiKey, model: config.openaiModel, fetch: deps.fetch }));

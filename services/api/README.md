@@ -47,7 +47,7 @@ Both services are still published on `localhost:4200` and `localhost:4100` for t
 | POST | `/v1/staff/:id/reset-password` | Super admin: issue a new temporary password |
 | GET | `/v1/staff/directory` | Names and roles for reports (needs Reports › View) |
 | GET / PUT | `/v1/access`, `/v1/access/roles/:role` | Super admin: default module permissions (view, create, edit, approve, delete) for admins and agents |
-| POST | `/v1/ask` | Ask Kilogy: answers questions from platform data (Claude API when `ANTHROPIC_API_KEY` is set, built-in answers otherwise) |
+| POST | `/v1/ask` | Ask Kilogy: answers questions from platform data (ChatGPT when `OPENAI_API_KEY` is set, else Claude when `ANTHROPIC_API_KEY` is set, else built-in answers) |
 | — | `/v1/hub/*` | KILOGY API Integration Hub: rates, bookings, tracking, schedules, documents, pickups and webhooks across 15 providers (see `docs/INTEGRATION_HUB.md`) |
 
 Example:
