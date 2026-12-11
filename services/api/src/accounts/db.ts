@@ -93,13 +93,21 @@ function seed(): DbShape {
     twoFactor: false, notifications: { ...NOTIFY_DEFAULTS }, status: "active", mustChangePassword: false, permissions: null, tokenVersion: 0,
     failedLogins: 0, lockedUntil: null, createdAt: now, createdBy: null, lastSignInAt: null, signIns: [], ...u,
   });
-  return {
-    version: 1,
-    users: [
+  // On a live server, start with a single super admin and a random temporary password (printed
+  // once to the API log) instead of the shared test accounts.
+  const live = process.env.NODE_ENV === "production" && !process.env.VITEST;
+  const firstPassword = live ? tempPassword() : DEMO_PASSWORD;
+  if (live) console.log(`First start: sign in as "superadmin" with the temporary password ${firstPassword} and choose your own.`);
+  const users = live
+    ? [base({ username: "superadmin", name: "Super admin", email: "superadmin@kilogy.co", role: "super_admin", title: "Platform owner", department: "Executive", passwordHash: hashPassword(firstPassword), mustChangePassword: true })]
+    : [
       base({ username: "superadmin", name: "Yannick Nkayilu", email: "superadmin@kilogy.test", role: "super_admin", title: "Founder and platform owner", department: "Executive" }),
       base({ username: "admin", name: "Grace Mbuyi", email: "admin@kilogy.test", role: "admin", title: "Operations manager", department: "Operations" }),
       base({ username: "agent", name: "Daniel Osei", email: "agent@kilogy.test", role: "agent", title: "Logistics agent", department: "Customer service" }),
-    ],
+    ];
+  return {
+    version: 1,
+    users,
     roleDefaults: JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS)),
     company: {
       legalName: "Kimuntu Power Inc.", platformName: "KILOGY", email: "contact@kimuntu.co", phone: "", website: "https://www.kilogy.co",

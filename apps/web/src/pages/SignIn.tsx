@@ -23,6 +23,8 @@ const DEMO = [
   { username: "agent", label: "Agent" },
 ];
 const DEMO_PASSWORD = "kilogy-demo";
+/** The test-account shortcuts only appear in development (npm run dev), never on the live site. */
+const SHOW_TEST_ACCOUNTS = import.meta.env.DEV || import.meta.env.VITE_SHOW_TEST_ACCOUNTS === "true";
 
 /**
  * Staff sign-in at /login, checked by the Kilogy API. Super admins, admins and agents land on the
@@ -130,7 +132,7 @@ export function SignInPage() {
                 <Button type="primary" htmlType="submit" size="large" block loading={loading}>Sign in</Button>
               </Form>
 
-              <div className="si-demo">
+              {SHOW_TEST_ACCOUNTS && <div className="si-demo">
                 <b>Test accounts</b>
                 <span>Password for each: <code>{DEMO_PASSWORD}</code></span>
                 <div className="si-demo-btns">
@@ -140,7 +142,7 @@ export function SignInPage() {
                     </Button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
               <p className="si-footer-link">No account? Ask a super admin to create one for you. Shipping with Kilogy? <Link to="/quote">Request a quote</Link></p>
             </>

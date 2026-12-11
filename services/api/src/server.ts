@@ -1,4 +1,5 @@
 import { createApp } from "./app";
+import { AccountsDb, checkPassword, DEMO_PASSWORD } from "./accounts/db";
 import { config } from "./config";
 
 // Launch safety: never run in production with the development secrets from .env.example.
@@ -14,6 +15,13 @@ if (process.env.NODE_ENV === "production") {
 }
 
 const app = createApp();
+
+// Warn on a live server if any account can still sign in with the shared test password.
+if (process.env.NODE_ENV === "production") {
+  const accounts = new AccountsDb(config.accountsFile);
+  const exposed = accounts.users().filter((u) => checkPassword(DEMO_PASSWORD, u.passwordHash)).map((u) => u.username);
+  if (exposed.length) console.warn(`WARNING: these accounts still use the test password and must be removed or reset: ${exposed.join(", ")}`);
+}
 
 // On the server, API_HOST=127.0.0.1 keeps the API reachable only through Nginx.
 const host = process.env.API_HOST || "0.0.0.0";
