@@ -20,7 +20,7 @@ export function AppLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { alerts } = useStore();
   const active = activeNavPath(pathname);
-  const OTHER_PAGES: Record<string, string> = { "/profile": "Your profile", "/developers": "Developers & API", "/assistant": "Ask Kilogy" };
+  const OTHER_PAGES: Record<string, string> = { "/profile": "Your profile", "/developers": "Developers & API", "/assistant": "Ask Kilogy AI" };
   const visible = NAV_ITEMS.filter((n) => can(n.module));
   const pageName = [...NAV_ITEMS, SETTINGS_ITEM].find((n) => n.path === active)?.label
     ?? Object.entries(OTHER_PAGES).find(([p]) => pathname.startsWith(p))?.[1] ?? "";
@@ -55,7 +55,7 @@ export function AppLayout() {
         {can("assistant") && (
           <button type="button" className="kside-ask" onClick={() => navigate("/assistant")}>
             <MessageOutlined />
-            <span><b>Ask Kilogy</b><small>Questions about shipments, carriers and the platform</small></span>
+            <span><b>Ask Kilogy AI</b><small>Questions about shipments, carriers and the platform</small></span>
           </button>
         )}
         {can("settings") && <Menu {...menuProps} items={[{ key: SETTINGS_ITEM.path, icon: SETTINGS_ITEM.icon, label: SETTINGS_ITEM.label }]} />}
@@ -91,7 +91,7 @@ export function AppLayout() {
             <Badge count={alerts.length} size="small" offset={[-4, 4]}>
               <Button type="text" shape="circle" icon={<BellOutlined />} aria-label={`Notifications (${alerts.length})`} onClick={() => navigate("/tracking")} />
             </Badge>
-            {can("assistant") && <Button type="text" shape="circle" icon={<QuestionCircleOutlined />} aria-label="Help: Ask Kilogy" onClick={() => navigate("/assistant")} />}
+            {can("assistant") && <Button type="text" shape="circle" icon={<QuestionCircleOutlined />} aria-label="Help: Ask Kilogy AI" onClick={() => navigate("/assistant")} />}
             {user ? (
               <Dropdown
                 trigger={["click"]}

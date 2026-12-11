@@ -66,7 +66,7 @@ export function AssistantPage() {
 
   return (
     <>
-      <PageHeader title="Ask Kilogy" subtitle="Ask about shipments, carriers, quotes and where to find things. Answers only use data you're allowed to see." />
+      <PageHeader title="Ask Kilogy AI" subtitle="Ask about shipments, carriers, quotes and where to find things. Answers only use data you're allowed to see." />
       <Card className="kask">
         <div className="kask-log" aria-live="polite">
           {!messages.length && (
